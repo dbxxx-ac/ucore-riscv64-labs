@@ -1,0 +1,426 @@
+$ cmp kern/trap/trapentry.S /tmp/lab5-stage2.JaTSb3/build/kern/trap/trapentry.S
+Stage 2 trapentry comparison exit: 0
+$ make V= OBJDIR="$work/obj" BINDIR="$work/bin" "$work/obj/kern/process/proc.o"
++ cc kern/process/proc.c
+riscv64-unknown-elf-gcc -Ikern/process/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/process/proc.c -o /tmp/lab5-stage3.RCswLw/obj/kern/process/proc.o
+Default object build exit: 0
+$ make V= DEFS="-DTEST=testbss -DTESTSTART=_binary_obj___user_testbss_out_start -DTESTSIZE=_binary_obj___user_testbss_out_size" OBJDIR="$work/test-obj" BINDIR="$work/test-bin" "$work/test-obj/kern/process/proc.o"
++ cc kern/process/proc.c
+riscv64-unknown-elf-gcc -Ikern/process/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc -DTEST=testbss -DTESTSTART=_binary_obj___user_testbss_out_start -DTESTSIZE=_binary_obj___user_testbss_out_size -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/process/proc.c -o /tmp/lab5-stage3.RCswLw/test-obj/kern/process/proc.o
+TEST object build exit: 0
+$ riscv64-unknown-elf-gdb -batch -ex "file .../proc.o" -ex "ptype /o struct proc_struct" -ex "ptype /o struct context" -ex "ptype /o struct trapframe"
+/* offset    |  size */  type = struct proc_struct {
+/*    0      |     4 */    enum proc_state state;
+/*    4      |     4 */    int pid;
+/*    8      |     4 */    int runs;
+/* XXX  4-byte hole  */
+/*   16      |     8 */    uintptr_t kstack;
+/*   24      |     8 */    volatile bool need_resched;
+/*   32      |     8 */    struct proc_struct *parent;
+/*   40      |     8 */    struct mm_struct *mm;
+/*   48      |   112 */    struct context {
+/*   48      |     8 */        uintptr_t ra;
+/*   56      |     8 */        uintptr_t sp;
+/*   64      |     8 */        uintptr_t s0;
+/*   72      |     8 */        uintptr_t s1;
+/*   80      |     8 */        uintptr_t s2;
+/*   88      |     8 */        uintptr_t s3;
+/*   96      |     8 */        uintptr_t s4;
+/*  104      |     8 */        uintptr_t s5;
+/*  112      |     8 */        uintptr_t s6;
+/*  120      |     8 */        uintptr_t s7;
+/*  128      |     8 */        uintptr_t s8;
+/*  136      |     8 */        uintptr_t s9;
+/*  144      |     8 */        uintptr_t s10;
+/*  152      |     8 */        uintptr_t s11;
+
+                               /* total size (bytes):  112 */
+                           } context;
+/*  160      |     8 */    struct trapframe *tf;
+/*  168      |     8 */    uintptr_t pgdir;
+/*  176      |     4 */    uint32_t flags;
+/*  180      |    16 */    char name[16];
+/* XXX  4-byte hole  */
+/*  200      |    16 */    list_entry_t list_link;
+/*  216      |    16 */    list_entry_t hash_link;
+/*  232      |     4 */    int exit_code;
+/*  236      |     4 */    uint32_t wait_state;
+/*  240      |     8 */    struct proc_struct *cptr;
+/*  248      |     8 */    struct proc_struct *yptr;
+/*  256      |     8 */    struct proc_struct *optr;
+
+                           /* total size (bytes):  264 */
+                         }
+/* offset    |  size */  type = struct context {
+/*    0      |     8 */    uintptr_t ra;
+/*    8      |     8 */    uintptr_t sp;
+/*   16      |     8 */    uintptr_t s0;
+/*   24      |     8 */    uintptr_t s1;
+/*   32      |     8 */    uintptr_t s2;
+/*   40      |     8 */    uintptr_t s3;
+/*   48      |     8 */    uintptr_t s4;
+/*   56      |     8 */    uintptr_t s5;
+/*   64      |     8 */    uintptr_t s6;
+/*   72      |     8 */    uintptr_t s7;
+/*   80      |     8 */    uintptr_t s8;
+/*   88      |     8 */    uintptr_t s9;
+/*   96      |     8 */    uintptr_t s10;
+/*  104      |     8 */    uintptr_t s11;
+
+                           /* total size (bytes):  112 */
+                         }
+/* offset    |  size */  type = struct trapframe {
+/*    0      |   256 */    struct pushregs {
+/*    0      |     8 */        uintptr_t zero;
+/*    8      |     8 */        uintptr_t ra;
+/*   16      |     8 */        uintptr_t sp;
+/*   24      |     8 */        uintptr_t gp;
+/*   32      |     8 */        uintptr_t tp;
+/*   40      |     8 */        uintptr_t t0;
+/*   48      |     8 */        uintptr_t t1;
+/*   56      |     8 */        uintptr_t t2;
+/*   64      |     8 */        uintptr_t s0;
+/*   72      |     8 */        uintptr_t s1;
+/*   80      |     8 */        uintptr_t a0;
+/*   88      |     8 */        uintptr_t a1;
+/*   96      |     8 */        uintptr_t a2;
+/*  104      |     8 */        uintptr_t a3;
+/*  112      |     8 */        uintptr_t a4;
+/*  120      |     8 */        uintptr_t a5;
+/*  128      |     8 */        uintptr_t a6;
+/*  136      |     8 */        uintptr_t a7;
+/*  144      |     8 */        uintptr_t s2;
+/*  152      |     8 */        uintptr_t s3;
+/*  160      |     8 */        uintptr_t s4;
+/*  168      |     8 */        uintptr_t s5;
+/*  176      |     8 */        uintptr_t s6;
+/*  184      |     8 */        uintptr_t s7;
+/*  192      |     8 */        uintptr_t s8;
+/*  200      |     8 */        uintptr_t s9;
+/*  208      |     8 */        uintptr_t s10;
+/*  216      |     8 */        uintptr_t s11;
+/*  224      |     8 */        uintptr_t t3;
+/*  232      |     8 */        uintptr_t t4;
+/*  240      |     8 */        uintptr_t t5;
+/*  248      |     8 */        uintptr_t t6;
+
+                               /* total size (bytes):  256 */
+                           } gpr;
+/*  256      |     8 */    uintptr_t status;
+/*  264      |     8 */    uintptr_t epc;
+/*  272      |     8 */    uintptr_t tval;
+/*  280      |     8 */    uintptr_t cause;
+
+                           /* total size (bytes):  288 */
+                         }
+$ riscv64-unknown-elf-nm -u <default and TEST proc.o>
+
+/tmp/lab5-stage3.RCswLw/obj/kern/process/proc.o:
+                 U __panic
+                 U _binary_obj___user_hello_out_size
+                 U _binary_obj___user_hello_out_start
+                 U alloc_pages
+                 U boot_pgdir_pa
+                 U boot_pgdir_va
+                 U bootstack
+                 U cprintf
+                 U do_fork
+                 U forkrets
+                 U free_pages
+                 U get_pte
+                 U hash32
+                 U intr_disable
+                 U intr_enable
+                 U kernel_thread_entry
+                 U kfree
+                 U kmalloc
+                 U memcpy
+                 U memmove
+                 U memset
+                 U mm_create
+                 U mm_destroy
+                 U mm_map
+                 U nbase
+                 U npage
+                 U pages
+                 U pgdir_alloc_page
+                 U schedule
+                 U strlen
+                 U strnlen
+                 U switch_to
+                 U unmap_range
+                 U user_mem_check
+                 U va_pa_offset
+
+/tmp/lab5-stage3.RCswLw/test-obj/kern/process/proc.o:
+                 U __panic
+                 U _binary_obj___user_testbss_out_size
+                 U _binary_obj___user_testbss_out_start
+                 U alloc_pages
+                 U boot_pgdir_pa
+                 U boot_pgdir_va
+                 U bootstack
+                 U cprintf
+                 U do_fork
+                 U forkrets
+                 U free_pages
+                 U get_pte
+                 U hash32
+                 U intr_disable
+                 U intr_enable
+                 U kernel_thread_entry
+                 U kfree
+                 U kmalloc
+                 U memcpy
+                 U memmove
+                 U memset
+                 U mm_create
+                 U mm_destroy
+                 U mm_map
+                 U nbase
+                 U npage
+                 U pages
+                 U pgdir_alloc_page
+                 U schedule
+                 U strlen
+                 U strnlen
+                 U switch_to
+                 U unmap_range
+                 U user_mem_check
+                 U va_pa_offset
+$ (cd "$work/build" && make -k)
++ cc kern/init/entry.S
++ cc kern/init/init.c
++ cc kern/libs/stdio.c
++ cc kern/libs/readline.c
++ cc kern/debug/panic.c
++ cc kern/debug/kdebug.c
++ cc kern/debug/kmonitor.c
++ cc kern/driver/dtb.c
++ cc kern/driver/clock.c
++ cc kern/driver/console.c
++ cc kern/driver/picirq.c
++ cc kern/driver/intr.c
++ cc kern/trap/trap.c
++ cc kern/trap/trapentry.S
++ cc kern/mm/pmm.c
++ cc kern/mm/vmm.c
++ cc kern/mm/kmalloc.c
+kern/mm/kmalloc.c: In function '__slob_free_pages':
+kern/mm/kmalloc.c:92:22: warning: passing argument 1 of 'kva2page' makes pointer from integer without a cast [-Wint-conversion]
+   92 |  free_pages(kva2page(kva), 1 << order);
+      |                      ^~~
+      |                      |
+      |                      long unsigned int
+In file included from kern/mm/kmalloc.c:7:
+kern/mm/pmm.h:117:16: note: expected 'void *' but argument is of type 'long unsigned int'
+  117 | kva2page(void *kva)
+      |          ~~~~~~^~~
++ cc kern/mm/default_pmm.c
++ cc kern/process/entry.S
++ cc kern/process/switch.S
++ cc kern/process/proc.c
++ cc kern/schedule/sched.c
++ cc kern/syscall/syscall.c
++ cc libs/string.c
++ cc libs/printfmt.c
++ cc libs/hash.c
++ cc libs/rand.c
++ cc user/badarg.c
++ cc user/libs/panic.c
++ cc user/libs/syscall.c
++ cc user/libs/ulib.c
++ cc user/libs/initcode.S
++ cc user/libs/stdio.c
++ cc user/libs/umain.c
++ cc user/forktree.c
++ cc user/faultread.c
++ cc user/divzero.c
++ cc user/exit.c
++ cc user/hello.c
++ cc user/waitkill.c
++ cc user/softint.c
++ cc user/spin.c
++ cc user/yield.c
++ cc user/badsegment.c
++ cc user/testbss.c
+user/testbss.c: In function 'main':
+user/testbss.c:29:13: warning: array subscript 1049600 is above array bounds of 'uint32_t[1048576]' {aka 'unsigned int[1048576]'} [-Warray-bounds]
+   29 |     bigarray[ARRAYSIZE + 1024] = 0;
+      |     ~~~~~~~~^~~~~~~~~~~~~~~~~~
+user/testbss.c:6:10: note: while referencing 'bigarray'
+    6 | uint32_t bigarray[ARRAYSIZE];
+      |          ^~~~~~~~
++ cc user/faultreadkernel.c
++ cc user/forktest.c
++ cc user/pgdir.c
++ ld bin/kernel
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `exception_handler':
+/tmp/lab5-stage3.RCswLw/build/kern/trap/trap.c:141: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `trap_dispatch':
+/tmp/lab5-stage3.RCswLw/build/kern/trap/trap.c:152: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/process/entry.o: in function `.L0 ':
+/tmp/lab5-stage3.RCswLw/build/kern/process/entry.S:7: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/process/proc.o: in function `kernel_thread':
+/tmp/lab5-stage3.RCswLw/build/kern/process/proc.c:293: undefined reference to `do_fork'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_kill':
+/tmp/lab5-stage3.RCswLw/build/kern/syscall/syscall.c:77: undefined reference to `do_kill'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_yield':
+/tmp/lab5-stage3.RCswLw/build/kern/syscall/syscall.c:60: undefined reference to `do_yield'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_fork':
+/tmp/lab5-stage3.RCswLw/build/kern/syscall/syscall.c:44: undefined reference to `do_fork'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_exit':
+/tmp/lab5-stage3.RCswLw/build/kern/syscall/syscall.c:38: undefined reference to `do_exit'
+make: *** [Makefile:172：bin/kernel] 错误 1
+make: 由于错误目标“TARGETS”并未重新制作。
+Full build exit: 2
+$ sha256sum -c "$work/lab4.sha256"
+../lab4-work/kern/process/proc.c: 成功
+$ riscv64-unknown-elf-objdump -dr .../proc.o (inspect satp, sfence.vma, fence.i, and context/Trap calls)
+684-  28:	83b1                	srli	a5,a5,0xc
+685-
+686-000000000000002a <.LVL80>:
+687-  2a:	8fd5                	or	a5,a5,a3
+688:  2c:	18079073          	csrw	satp,a5
+689-
+690-0000000000000030 <.LBE258>:
+691:  30:	12000073          	sfence.vma
+692-
+693-0000000000000034 <.LBE256>:
+694-  34:	03050593          	addi	a1,a0,48 # 104 <.L241>
+695-  38:	03070513          	addi	a0,a4,48 # 200030 <.LLST134+0x1fc968>
+696-  3c:	00000097          	auipc	ra,0x0
+697:			3c: R_RISCV_CALL	switch_to
+698-			3c: R_RISCV_RELAX	*ABS*
+699-  40:	000080e7          	jalr	ra # 3c <.LBE256+0x8>
+700-
+701-0000000000000044 <.LBB260>:
+--
+1824- 486:	83b1                	srli	a5,a5,0xc
+1825-
+1826-0000000000000488 <.LVL237>:
+1827- 488:	8fd9                	or	a5,a5,a4
+1828: 48a:	18079073          	csrw	satp,a5
+1829-
+1830-000000000000048e <.LBE459>:
+1831: 48e:	12000073          	sfence.vma
+1832-
+1833-0000000000000492 <.LBB461>:
+1834- 492:	5a9c                	lw	a5,48(a3)
+1835- 494:	fff7871b          	addiw	a4,a5,-1
+--
+1874- 4c4:	82b1                	srli	a3,a3,0xc
+1875-
+1876-00000000000004c6 <.LVL247>:
+1877- 4c6:	8edd                	or	a3,a3,a5
+1878: 4c8:	18069073          	csrw	satp,a3
+1879-
+1880-00000000000004cc <.LBE471>:
+1881: 4cc:	12000073          	sfence.vma
+1882-
+1883-00000000000004d0 <.LBE469>:
+1884: 4d0:	0000100f          	fence.i
+1885- 4d4:	00000997          	auipc	s3,0x0
+1886-			4d4: R_RISCV_PCREL_HI20	.LANCHOR0
+1887-			4d4: R_RISCV_RELAX	*ABS*
+1888- 4d8:	00098993          	mv	s3,s3
+--
+2227-  e0:	00733023          	sd	t2,0(t1)
+2228-  e4:	fea31ae3          	bne	t1,a0,d8 <.L1^B1>
+2229-			e4: R_RISCV_BRANCH	.L1^B1
+2230-  e8:	00000317          	auipc	t1,0x0
+2231:			e8: R_RISCV_CALL	forkrets
+2232-			e8: R_RISCV_RELAX	*ABS*
+2233-  ec:	00030067          	jr	t1 # e8 <.L1^B1+0x10>
+2234-
+2235-Disassembly of section .text.user_main:
+$ riscv64-unknown-elf-nm .../trap.o (check test hook visibility)
+0000000000000000 t exception_handler
+$ riscv64-unknown-elf-readelf -h -lW obj/__user_{hello,testbss}.out
+
+File: obj/__user_hello.out
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           RISC-V
+  Version:                           0x1
+  Entry point address:               0x800082
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          39352 (bytes into file)
+  Flags:                             0x5, RVC, double-float ABI
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         1
+  Size of section headers:           64 (bytes)
+  Number of section headers:         15
+  Section header string table index: 14
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x001020 0x0000000000800020 0x0000000000800020 0x00086d 0x00086d R E 0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text .rodata 
+
+File: obj/__user_testbss.out
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           RISC-V
+  Version:                           0x1
+  Entry point address:               0x8000be
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          42456 (bytes into file)
+  Flags:                             0x5, RVC, double-float ABI
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         2
+  Size of section headers:           64 (bytes)
+  Number of section headers:         16
+  Section header string table index: 15
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x001020 0x0000000000800020 0x0000000000800020 0x0009f3 0x0009f3 R E 0x1000
+  LOAD           0x000000 0x0000000000801000 0x0000000000801000 0x000000 0x400000 RW  0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text .rodata 
+   01     .bss.bigarray 
+$ python3 - ... (check linked userspace ELF layout and compiled entry paths)
+__user_badarg.out: ELF layout compatible, entry=0x8000d4, load_segments=1, image_bytes=43752
+__user_badsegment.out: ELF layout compatible, entry=0x8000be, load_segments=1, image_bytes=42128
+__user_divzero.out: ELF layout compatible, entry=0x8000be, load_segments=2, image_bytes=42400
+__user_exit.out: ELF layout compatible, entry=0x8000da, load_segments=2, image_bytes=45344
+__user_faultread.out: ELF layout compatible, entry=0x80007c, load_segments=1, image_bytes=39856
+__user_faultreadkernel.out: ELF layout compatible, entry=0x8000be, load_segments=1, image_bytes=42272
+__user_forktest.out: ELF layout compatible, entry=0x8000d2, load_segments=1, image_bytes=43368
+__user_forktree.out: ELF layout compatible, entry=0x80008e, load_segments=1, image_bytes=42648
+__user_hello.out: ELF layout compatible, entry=0x800082, load_segments=1, image_bytes=40312
+__user_pgdir.out: ELF layout compatible, entry=0x800088, load_segments=1, image_bytes=40352
+__user_softint.out: ELF layout compatible, entry=0x80007c, load_segments=1, image_bytes=39984
+__user_spin.out: ELF layout compatible, entry=0x8000dc, load_segments=1, image_bytes=43816
+__user_testbss.out: ELF layout compatible, entry=0x8000be, load_segments=2, image_bytes=43480
+__user_waitkill.out: ELF layout compatible, entry=0x8000e2, load_segments=2, image_bytes=45040
+__user_yield.out: ELF layout compatible, entry=0x800088, load_segments=1, image_bytes=40792
+PASS: satp and TLB synchronization in proc_run and do_execve; fence.i after exec activation; first exec copies the frame backward and tail-jumps to forkrets.
+ELF layout and object path check exit: 0
+$ python3 - ... (compare pre-edit snapshot, markers, and append-only reports)
+kern/process/proc.c
+report/progress.md
+report/prompt.md
+report/stage3-validation.log
+PASS: proc.c only among source files; framework helpers and markers retained; reports append-only.
+Scope check exit: 0

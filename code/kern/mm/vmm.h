@@ -62,6 +62,13 @@ extern struct mm_struct *check_mm_struct;
 bool user_mem_check(struct mm_struct *mm, uintptr_t start, size_t len, bool write);
 bool copy_from_user(struct mm_struct *mm, void *dst, const void *src, size_t len, bool writable);
 bool copy_to_user(struct mm_struct *mm, void *dst, const void *src, size_t len);
+#ifdef LAB5_COW
+// Current, active mm on the lab's single hart. Return 0 or a negative errno.
+int cow_handle_store(struct mm_struct *mm, uintptr_t addr);
+// Prepare every touched page before copying bytes; the caller must not schedule
+// or switch page tables between successful preparation and the write.
+int user_write_prepare(struct mm_struct *mm, uintptr_t addr, size_t len);
+#endif
 
 static inline int
 mm_count(struct mm_struct *mm)

@@ -76,6 +76,8 @@ typedef struct bigblock bigblock_t;
 static slob_t arena = {.next = &arena, .units = 1};
 static slob_t *slobfree = &arena;
 static bigblock_t *bigblocks;
+static size_t allocated_bytes;
+static size_t pool_pages;
 
 static void *__slob_get_free_pages(gfp_t gfp, int order)
 {
@@ -87,7 +89,7 @@ static void *__slob_get_free_pages(gfp_t gfp, int order)
 
 #define __slob_get_free_page(gfp) __slob_get_free_pages(gfp, 0)
 
-static inline void __slob_free_pages(unsigned long kva, int order)
+static inline void __slob_free_pages(void *kva, int order)
 {
 	free_pages(kva2page(kva), 1 << order);
 }
@@ -96,7 +98,7 @@ static void slob_free(void *b, int size);
 
 static void *slob_alloc(size_t size, gfp_t gfp, int align)
 {
-	assert((size + SLOB_UNIT) < PAGE_SIZE);
+	assert(size <= PAGE_SIZE);
 
 	slob_t *prev, *cur, *aligned = 0;
 	int delta = 0, units = SLOB_UNITS(size);
@@ -141,13 +143,11 @@ static void *slob_alloc(size_t size, gfp_t gfp, int align)
 		{
 			spin_unlock_irqrestore(&slob_lock, flags);
 
-			if (size == PAGE_SIZE) /* trying to shrink arena? */
-				return 0;
-
 			cur = (slob_t *)__slob_get_free_page(gfp);
 			if (!cur)
 				return 0;
 
+			pool_pages++;
 			slob_free(cur, PAGE_SIZE);
 			spin_lock_irqsave(&slob_lock, flags);
 			cur = slobfree;
@@ -206,21 +206,29 @@ kmalloc_init(void)
 }
 
 size_t
-slob_allocated(void)
+kallocated(void)
 {
-	return 0;
+	bool intr_flag;
+	local_intr_save(intr_flag);
+	size_t bytes = allocated_bytes;
+	local_intr_restore(intr_flag);
+	return bytes;
 }
 
 size_t
-kallocated(void)
+kmalloc_pool_pages(void)
 {
-	return slob_allocated();
+	bool intr_flag;
+	local_intr_save(intr_flag);
+	size_t pages = pool_pages;
+	local_intr_restore(intr_flag);
+	return pages;
 }
 
-static int find_order(int size)
+static int find_order(size_t size)
 {
 	int order = 0;
-	for (; size > 4096; size >>= 1)
+	for (; size > ((size_t)PAGE_SIZE << order);)
 		order++;
 	return order;
 }
@@ -231,10 +239,13 @@ static void *__kmalloc(size_t size, gfp_t gfp)
 	bigblock_t *bb;
 	unsigned long flags;
 
-	if (size < PAGE_SIZE - SLOB_UNIT)
+	if (size <= PAGE_SIZE - SLOB_UNIT)
 	{
 		m = slob_alloc(size + SLOB_UNIT, gfp, 0);
-		return m ? (void *)(m + 1) : 0;
+		if (m == NULL)
+			return NULL;
+		allocated_bytes += m->units * SLOB_UNIT;
+		return m + 1;
 	}
 
 	bb = slob_alloc(sizeof(bigblock_t), gfp, 0);
@@ -246,6 +257,7 @@ static void *__kmalloc(size_t size, gfp_t gfp)
 
 	if (bb->pages)
 	{
+		allocated_bytes += (size_t)PAGE_SIZE << bb->order;
 		spin_lock_irqsave(&block_lock, flags);
 		bb->next = bigblocks;
 		bigblocks = bb;
@@ -260,7 +272,13 @@ static void *__kmalloc(size_t size, gfp_t gfp)
 void *
 kmalloc(size_t size)
 {
-	return __kmalloc(size, 0);
+	if (size == 0 || size > ((size_t)PAGE_SIZE << KMALLOC_MAX_ORDER))
+		return NULL;
+	bool intr_flag;
+	local_intr_save(intr_flag);
+	void *block = __kmalloc(size, 0);
+	local_intr_restore(intr_flag);
+	return block;
 }
 
 void kfree(void *block)
@@ -271,26 +289,28 @@ void kfree(void *block)
 	if (!block)
 		return;
 
+	spin_lock_irqsave(&block_lock, flags);
 	if (!((unsigned long)block & (PAGE_SIZE - 1)))
 	{
 		/* might be on the big block list */
-		spin_lock_irqsave(&block_lock, flags);
 		for (bb = bigblocks; bb; last = &bb->next, bb = bb->next)
 		{
 			if (bb->pages == block)
 			{
 				*last = bb->next;
-				spin_unlock_irqrestore(&block_lock, flags);
-				__slob_free_pages((unsigned long)block, bb->order);
+				allocated_bytes -= (size_t)PAGE_SIZE << bb->order;
+				__slob_free_pages(block, bb->order);
 				slob_free(bb, sizeof(bigblock_t));
+				spin_unlock_irqrestore(&block_lock, flags);
 				return;
 			}
 		}
-		spin_unlock_irqrestore(&block_lock, flags);
 	}
 
-	slob_free((slob_t *)block - 1, 0);
-	return;
+	slob_t *header = (slob_t *)block - 1;
+	allocated_bytes -= header->units * SLOB_UNIT;
+	slob_free(header, 0);
+	spin_unlock_irqrestore(&block_lock, flags);
 }
 
 unsigned int ksize(const void *block)

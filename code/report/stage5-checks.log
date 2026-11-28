@@ -1,0 +1,27 @@
+$ strings <default-grade trap.o> / <explicit DEBUG_GRADE trap.o>
+grade-retry:
+Marker search exit: 1
+grade-debug:
+End of Test.
+EOT: kernel seems ok.
+Marker search exit: 0
+$ sha256sum bin/ucore.img
+ecf07d9fb3a4fe7eddce358ef95a09c0ea3e89cf5da32ab12de42963a3dd9be6  bin/ucore.img
+$ riscv64-unknown-elf-objdump -r obj/kern/process/proc.o (embedded program symbols)
+000000000000003a R_RISCV_PCREL_HI20  _binary_obj___user_hello_out_start
+0000000000000088 R_RISCV_PCREL_HI20  _binary_obj___user_hello_out_start
+0000000000000028 R_RISCV_PCREL_HI20  _binary_obj___user_hello_out_size
+$ python3 - ... (lifecycle static checks and serial assertions)
+PASS: exit order, shared-mm last reference, orphan links, wait/reap, and kill wakeup.
+PASS: default hello and separate waitkill completed; grade serial captured exit, spin, and forktest success markers.
+Static/serial check exit: 0
+$ make -n -W kern/trap/trap.c build-badsegment DEFS+=-DDEBUG_GRADE (isolated original configuration)
+make --quiet --no-print-directory "DEFS+=-DTEST=badsegment -DTESTSTART=_binary_obj___user_badsegment_out_start -DTESTSIZE=_binary_obj___user_badsegment_out_size"
+$ rg -n "int i, ret|sd a0|memory" user/libs/syscall.c
+13:    int i, ret;
+27:        "sd a0, %0"
+30:        :"memory");
+$ ps -eo pid,comm,args (QEMU/GDB filter)
+$ python3 - ... (pre-edit snapshot scope and history checks)
+PASS: only proc.c changed among source files, exact existing code kept outside do_wait and module-four insertion, history retained.
+Scope check exit: 0

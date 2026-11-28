@@ -1,0 +1,9 @@
+摘录自本次 C 终端的实际输出
+
+87          struct pushregs *regs = &current->tf->gpr;
+(gdb) p/x current->tf->cause
+$2 = 0x8
+(gdb) p/x current->tf->epc
+$3 = 0x800044
+(gdb) p/d current->tf->gpr.a0
+$4 = 18

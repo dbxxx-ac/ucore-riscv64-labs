@@ -1,0 +1,160 @@
+$ riscv64-unknown-elf-objdump -d obj/user/libs/syscall.o
+
+obj/user/libs/syscall.o:     file format elf64-littleriscv
+
+
+Disassembly of section .text.sys_exit:
+
+0000000000000000 <sys_exit>:
+   0:	85aa                	mv	a1,a0
+
+0000000000000002 <.LBB18>:
+   2:	4601                	li	a2,0
+   4:	4505                	li	a0,1
+
+0000000000000006 <.LVL2>:
+   6:	4681                	li	a3,0
+   8:	4701                	li	a4,0
+   a:	4781                	li	a5,0
+   c:	00000073          	ecall
+
+0000000000000010 <.LBE18>:
+  10:	2501                	sext.w	a0,a0
+  12:	8082                	ret
+
+Disassembly of section .text.sys_fork:
+
+0000000000000000 <sys_fork>:
+   0:	4509                	li	a0,2
+   2:	4581                	li	a1,0
+   4:	4601                	li	a2,0
+   6:	4681                	li	a3,0
+   8:	4701                	li	a4,0
+   a:	4781                	li	a5,0
+   c:	00000073          	ecall
+
+0000000000000010 <.LBE20>:
+  10:	2501                	sext.w	a0,a0
+  12:	8082                	ret
+
+Disassembly of section .text.sys_wait:
+
+0000000000000000 <sys_wait>:
+   0:	87aa                	mv	a5,a0
+
+0000000000000002 <.LVL7>:
+   2:	862e                	mv	a2,a1
+
+0000000000000004 <.LBB22>:
+   4:	450d                	li	a0,3
+
+0000000000000006 <.LVL9>:
+   6:	85be                	mv	a1,a5
+
+0000000000000008 <.LVL10>:
+   8:	4681                	li	a3,0
+   a:	4701                	li	a4,0
+   c:	4781                	li	a5,0
+
+000000000000000e <.LVL11>:
+   e:	00000073          	ecall
+
+0000000000000012 <.LBE22>:
+  12:	2501                	sext.w	a0,a0
+  14:	8082                	ret
+
+Disassembly of section .text.sys_yield:
+
+0000000000000000 <sys_yield>:
+   0:	4529                	li	a0,10
+   2:	4581                	li	a1,0
+   4:	4601                	li	a2,0
+   6:	4681                	li	a3,0
+   8:	4701                	li	a4,0
+   a:	4781                	li	a5,0
+   c:	00000073          	ecall
+
+0000000000000010 <.LBE24>:
+  10:	2501                	sext.w	a0,a0
+  12:	8082                	ret
+
+Disassembly of section .text.sys_kill:
+
+0000000000000000 <sys_kill>:
+   0:	85aa                	mv	a1,a0
+
+0000000000000002 <.LBB26>:
+   2:	4601                	li	a2,0
+   4:	4531                	li	a0,12
+
+0000000000000006 <.LVL17>:
+   6:	4681                	li	a3,0
+   8:	4701                	li	a4,0
+   a:	4781                	li	a5,0
+   c:	00000073          	ecall
+
+0000000000000010 <.LBE26>:
+  10:	2501                	sext.w	a0,a0
+  12:	8082                	ret
+
+Disassembly of section .text.sys_getpid:
+
+0000000000000000 <sys_getpid>:
+   0:	4549                	li	a0,18
+   2:	4581                	li	a1,0
+   4:	4601                	li	a2,0
+   6:	4681                	li	a3,0
+   8:	4701                	li	a4,0
+   a:	4781                	li	a5,0
+   c:	00000073          	ecall
+
+0000000000000010 <.LBE28>:
+  10:	2501                	sext.w	a0,a0
+  12:	8082                	ret
+
+Disassembly of section .text.sys_putc:
+
+0000000000000000 <sys_putc>:
+   0:	85aa                	mv	a1,a0
+
+0000000000000002 <.LBB30>:
+   2:	4601                	li	a2,0
+   4:	4579                	li	a0,30
+
+0000000000000006 <.LVL23>:
+   6:	4681                	li	a3,0
+   8:	4701                	li	a4,0
+   a:	4781                	li	a5,0
+   c:	00000073          	ecall
+
+0000000000000010 <.LBE30>:
+  10:	2501                	sext.w	a0,a0
+  12:	8082                	ret
+
+Disassembly of section .text.sys_pgdir:
+
+0000000000000000 <sys_pgdir>:
+   0:	457d                	li	a0,31
+   2:	4581                	li	a1,0
+   4:	4601                	li	a2,0
+   6:	4681                	li	a3,0
+   8:	4701                	li	a4,0
+   a:	4781                	li	a5,0
+   c:	00000073          	ecall
+
+0000000000000010 <.LBE32>:
+  10:	2501                	sext.w	a0,a0
+  12:	8082                	ret
+$ riscv64-unknown-elf-objdump -r obj/kern/process/proc.o (embedded startup image)
+000000000000003a R_RISCV_PCREL_HI20  _binary_obj___user_hello_out_start
+0000000000000088 R_RISCV_PCREL_HI20  _binary_obj___user_hello_out_start
+0000000000000028 R_RISCV_PCREL_HI20  _binary_obj___user_hello_out_size
+$ strings obj/kern/trap/trap.o (default DEBUG_GRADE marker)
+Default marker search exit: 1
+$ sha256sum bin/ucore.img
+846ca3588015a4115e9377c207147fc04956cf67f80bdded2e1f7130be6527a6  bin/ucore.img
+$ time-bounded grade used its own GRADE_TMP and removed it on success
+Grade tree cleanup check exit: 0
+$ python3 - ... (scope, ABI, and all thirteen serial checks)
+PASS: five authorized source files, old records preserved, default ELF configuration, eight register-based wrappers and thirteen serial resource checks.
+Scope and evidence check exit: 0

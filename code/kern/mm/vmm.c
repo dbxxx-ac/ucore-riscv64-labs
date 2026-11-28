@@ -7,6 +7,7 @@
 #include <pmm.h>
 #include <riscv.h>
 #include <kmalloc.h>
+#include <cow_test.h>
 
 /*
   vmm design include two parts: mm_struct (mm) & vma_struct (vma)
@@ -202,8 +203,37 @@ out:
     return ret;
 }
 
-//lab5 function3 YOUR CODE 
+//lab5 function3 2514039 
 
+// The caller owns the fresh destination and destroys it on any error.
+int dup_mmap(struct mm_struct *to, struct mm_struct *from)
+{
+    int ret = 0;
+    lock_mm(from);
+    list_entry_t *head = &from->mmap_list;
+    for (list_entry_t *le = list_next(head); le != head; le = list_next(le))
+    {
+        struct vma_struct *vma = le2vma(le, list_link);
+        ret = mm_map(to, vma->vm_start, vma->vm_end - vma->vm_start,
+                     vma->vm_flags, NULL);
+        if (ret == 0)
+        {
+#ifdef LAB5_COW
+            ret = copy_range_cow(to->pgdir, from->pgdir, vma->vm_start,
+                                 vma->vm_end, (vma->vm_flags & VM_WRITE) != 0);
+#else
+            ret = copy_range(to->pgdir, from->pgdir, vma->vm_start,
+                             vma->vm_end, 0);
+#endif
+        }
+        if (ret != 0)
+        {
+            break;
+        }
+    }
+    unlock_mm(from);
+    return ret;
+}
 
 
 void exit_mmap(struct mm_struct *mm)
@@ -233,9 +263,112 @@ bool copy_from_user(struct mm_struct *mm, void *dst, const void *src, size_t len
     return 1;
 }
 
+#ifdef LAB5_COW
+static int cow_make_writable(struct mm_struct *mm, uintptr_t addr, bool copyout)
+{
+    uintptr_t va = ROUNDDOWN(addr, PGSIZE);
+    bool intr_flag;
+    local_intr_save(intr_flag);
+    int ret = -E_INVAL;
+    pte_t *ptep = get_pte(mm->pgdir, va, 0);
+    const pte_t required = PTE_V | PTE_U | PTE_R | PTE_COW;
+    if (ptep == NULL || (*ptep & (required | PTE_W)) != required)
+    {
+        goto out;
+    }
+
+    pte_t old_pte = *ptep;
+    struct Page *old_page = pte2page(old_pte);
+    int refs = page_ref(old_page);
+    struct Page *page = old_page;
+    if (refs > 1)
+    {
+#ifdef LAB5_COW_TEST
+        page = cow_test_fail_write_alloc(va) ? NULL : alloc_page();
+#else
+        page = alloc_page();
+#endif
+        if (page == NULL)
+        {
+            ret = -E_NO_MEM;
+            goto out;
+        }
+        memcpy(page2kva(page), page2kva(old_page), PGSIZE);
+    }
+    uint32_t perm = (old_pte & (PTE_U | PTE_R | PTE_X)) | PTE_W | PTE_A | PTE_D;
+    ret = page_insert(mm->pgdir, page, va, perm);
+    if (ret != 0 && page != old_page)
+    {
+        free_page(page);
+    }
+    if (ret == 0 && page != old_page && (perm & PTE_X))
+    {
+        asm volatile("fence.i" ::: "memory");
+    }
+#ifdef LAB5_COW_DIAG
+    if (ret == 0)
+    {
+        cprintf("cow %s va=%lx old=%lx new=%lx refs=%d\n",
+                copyout ? "copyout" : "store", va, PTE_ADDR(old_pte),
+                page2pa(page), refs);
+    }
+#endif
+out:
+    local_intr_restore(intr_flag);
+    return ret;
+}
+
+int cow_handle_store(struct mm_struct *mm, uintptr_t addr)
+{
+    if (mm == NULL || mm->pgdir == NULL || !user_mem_check(mm, addr, 1, 1))
+    {
+        return -E_INVAL;
+    }
+    return cow_make_writable(mm, addr, 0);
+}
+
+int user_write_prepare(struct mm_struct *mm, uintptr_t addr, size_t len)
+{
+    if (!user_mem_check(mm, addr, len, 1))
+    {
+        return -E_INVAL;
+    }
+    if (mm == NULL)
+    {
+        return 0;
+    }
+    if (mm->pgdir == NULL)
+    {
+        return -E_INVAL;
+    }
+    for (uintptr_t va = ROUNDDOWN(addr, PGSIZE); va < addr + len; va += PGSIZE)
+    {
+        pte_t *ptep = get_pte(mm->pgdir, va, 0);
+        const pte_t required = PTE_V | PTE_U | PTE_R;
+        if (ptep == NULL || (*ptep & required) != required)
+        {
+            return -E_INVAL;
+        }
+        if (!(*ptep & PTE_W))
+        {
+            int ret = cow_make_writable(mm, va, 1);
+            if (ret != 0)
+            {
+                return ret;
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
 bool copy_to_user(struct mm_struct *mm, void *dst, const void *src, size_t len)
 {
+#ifdef LAB5_COW
+    if (user_write_prepare(mm, (uintptr_t)dst, len) != 0)
+#else
     if (!user_mem_check(mm, (uintptr_t)dst, len, 1))
+#endif
     {
         return 0;
     }

@@ -1,0 +1,145 @@
+$ make V= OBJDIR="$work/obj" BINDIR="$work/bin" "$work/obj"/kern/{process/proc,mm/vmm,mm/pmm,trap/trap}.o
++ cc kern/process/proc.c
+riscv64-unknown-elf-gcc -Ikern/process/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/process/proc.c -o /tmp/lab5-stage4.8r93JC/obj/kern/process/proc.o
++ cc kern/mm/vmm.c
+riscv64-unknown-elf-gcc -Ikern/mm/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/mm/vmm.c -o /tmp/lab5-stage4.8r93JC/obj/kern/mm/vmm.o
++ cc kern/mm/pmm.c
+riscv64-unknown-elf-gcc -Ikern/mm/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/mm/pmm.c -o /tmp/lab5-stage4.8r93JC/obj/kern/mm/pmm.o
++ cc kern/trap/trap.c
+riscv64-unknown-elf-gcc -Ikern/trap/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/trap/trap.c -o /tmp/lab5-stage4.8r93JC/obj/kern/trap/trap.o
+Object build exit: 0
+$ riscv64-unknown-elf-nm -g --defined-only <four compiled objects>
+0000000000000000 T do_fork
+0000000000000000 T dup_mmap
+0000000000000000 T copy_range
+0000000000000000 T exception_handler
+$ python3 - ... (compile original test source with the recorded trap object compiler flags)
+riscv64-unknown-elf-gcc -Itools/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c tools/test_lab5.c -o /tmp/lab5-stage4.8r93JC/test_lab5.o
+Original test object exit: 0
+$ riscv64-unknown-elf-ld -m elf64lriscv -r -o "$work/trap-test.o" "$work/test_lab5.o" "$work/obj/kern/trap/trap.o"
+Relocatable test link exit: 0
+/tmp/lab5-stage4.8r93JC/test_lab5.o:
+                 U exception_handler
+/tmp/lab5-stage4.8r93JC/trap-test.o:
+0000000000000000 T exception_handler
+$ (cd "$work/build" && make -k)
++ cc kern/init/entry.S
++ cc kern/init/init.c
++ cc kern/libs/stdio.c
++ cc kern/libs/readline.c
++ cc kern/debug/panic.c
++ cc kern/debug/kdebug.c
++ cc kern/debug/kmonitor.c
++ cc kern/driver/dtb.c
++ cc kern/driver/clock.c
++ cc kern/driver/console.c
++ cc kern/driver/picirq.c
++ cc kern/driver/intr.c
++ cc kern/trap/trap.c
++ cc kern/trap/trapentry.S
++ cc kern/mm/pmm.c
++ cc kern/mm/vmm.c
++ cc kern/mm/kmalloc.c
+kern/mm/kmalloc.c: In function '__slob_free_pages':
+kern/mm/kmalloc.c:92:22: warning: passing argument 1 of 'kva2page' makes pointer from integer without a cast [-Wint-conversion]
+   92 |  free_pages(kva2page(kva), 1 << order);
+      |                      ^~~
+      |                      |
+      |                      long unsigned int
+In file included from kern/mm/kmalloc.c:7:
+kern/mm/pmm.h:117:16: note: expected 'void *' but argument is of type 'long unsigned int'
+  117 | kva2page(void *kva)
+      |          ~~~~~~^~~
++ cc kern/mm/default_pmm.c
++ cc kern/process/entry.S
++ cc kern/process/switch.S
++ cc kern/process/proc.c
++ cc kern/schedule/sched.c
++ cc kern/syscall/syscall.c
++ cc libs/string.c
++ cc libs/printfmt.c
++ cc libs/hash.c
++ cc libs/rand.c
++ cc user/badarg.c
++ cc user/libs/panic.c
++ cc user/libs/syscall.c
++ cc user/libs/ulib.c
++ cc user/libs/initcode.S
++ cc user/libs/stdio.c
++ cc user/libs/umain.c
++ cc user/forktree.c
++ cc user/faultread.c
++ cc user/divzero.c
++ cc user/exit.c
++ cc user/hello.c
++ cc user/waitkill.c
++ cc user/softint.c
++ cc user/spin.c
++ cc user/yield.c
++ cc user/badsegment.c
++ cc user/testbss.c
+user/testbss.c: In function 'main':
+user/testbss.c:29:13: warning: array subscript 1049600 is above array bounds of 'uint32_t[1048576]' {aka 'unsigned int[1048576]'} [-Warray-bounds]
+   29 |     bigarray[ARRAYSIZE + 1024] = 0;
+      |     ~~~~~~~~^~~~~~~~~~~~~~~~~~
+user/testbss.c:6:10: note: while referencing 'bigarray'
+    6 | uint32_t bigarray[ARRAYSIZE];
+      |          ^~~~~~~~
++ cc user/faultreadkernel.c
++ cc user/forktest.c
++ cc user/pgdir.c
++ ld bin/kernel
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `exception_handler':
+/tmp/lab5-stage4.8r93JC/build/kern/trap/trap.c:142: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `trap_dispatch':
+/tmp/lab5-stage4.8r93JC/build/kern/trap/trap.c:153: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/process/entry.o: in function `.L0 ':
+/tmp/lab5-stage4.8r93JC/build/kern/process/entry.S:7: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_kill':
+/tmp/lab5-stage4.8r93JC/build/kern/syscall/syscall.c:77: undefined reference to `do_kill'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_yield':
+/tmp/lab5-stage4.8r93JC/build/kern/syscall/syscall.c:60: undefined reference to `do_yield'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_exit':
+/tmp/lab5-stage4.8r93JC/build/kern/syscall/syscall.c:44: undefined reference to `do_exit'
+make: *** [Makefile:172：bin/kernel] 错误 1
+make: 由于错误目标“TARGETS”并未重新制作。
+Full build exit: 2
+$ riscv64-unknown-elf-objdump -dr -j .text.do_fork .../proc.o (selected instructions and relocations)
+0000000000000000 <do_fork>:
+			ec: R_RISCV_CALL	memcpy
+  f8:	0407b823          	sd	zero,80(a5) # 1050 <.LLST202+0x12>
+			fc: R_RISCV_CALL	trap_in_kernel
+			10c: R_RISCV_PCREL_HI20	forkret
+			148: R_RISCV_CALL	destroy_user_mm
+			1a2: R_RISCV_CALL	memcpy
+			1b4: R_RISCV_CALL	dup_mmap
+			1c4: R_RISCV_CALL	destroy_user_mm
+			1f6: R_RISCV_CALL	free_pages
+			200: R_RISCV_CALL	kfree
+			2b8: R_RISCV_CALL	wakeup_proc
+ 336:	0000100f          	fence.i
+$ python3 - ... (check fork paths, cleanup, page permissions and bounds)
+PASS: three mm paths, independent child stack, EPC before fork, parent PID and child a0=0; publish links once; drop mm/stack/PCB on failure.
+PASS: source lookup does not allocate; hole skip advances to the next table within USERTOP; sharing is explicit; mapping failure and partial destination cleanup checked.
+PASS: original test reference resolves to global exception_handler in the relocatable link.
+Static path check exit: 0
+$ python3 - ... (compare pre-edit snapshot and verify authorized insertions)
+Traceback (most recent call last):
+  File "<stdin>", line 21, in <module>
+AssertionError: kern/mm/vmm.c
+Scope check exit: 1
+Scope check diagnosis: apply_patch appended an EOF newline in vmm.c; restored original EOF.
+$ make V= OBJDIR="$work/obj" BINDIR="$work/bin" "$work/obj/kern/mm/vmm.o"
++ cc kern/mm/vmm.c
+riscv64-unknown-elf-gcc -Ikern/mm/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/mm/vmm.c -o /tmp/lab5-stage4.8r93JC/obj/kern/mm/vmm.o
+VMM object rebuild exit: 0
+$ python3 - ... (repeat exact scope check)
+kern/mm/pmm.c
+kern/mm/vmm.c
+kern/process/proc.c
+kern/trap/trap.c
+report/progress.md
+report/prompt.md
+report/stage4-validation.log
+PASS: exact scope, prior source lines preserved, Trap behavior unchanged, append-only reports.
+Repeated scope check exit: 0

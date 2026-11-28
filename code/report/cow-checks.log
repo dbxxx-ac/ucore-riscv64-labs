@@ -1,0 +1,30 @@
+$ sha256sum ../lab5-ordinary-fork-20261128-104915.tar.gz
+9bc0870630a868bdc1222f7ac75fbdc2317b4b45d535d32434e196ea7daaafcd  ../lab5-ordinary-fork-20261128-104915.tar.gz
+$ diff -qr <ordinary archive>/kern and <ordinary archive>/user against pre-edit versions
+Kernel backup comparison exit: 0
+User backup comparison exit: 0
+$ riscv64-unknown-elf-nm bin/kernel (ordinary COW symbols)
+Ordinary symbol search exit: 1
+$ riscv64-unknown-elf-nm <COW diagnostic kernel>
+ffffffffc0201838 T copy_range_cow
+ffffffffc020300e T cow_handle_store
+ffffffffc020304c T user_write_prepare
+$ riscv64-unknown-elf-nm <cowtest ELF> (data and readonly symbols)
+0000000000800f90 r read_only
+0000000000801000 b result_pages
+0000000000803000 b shared_data
+0000000000804000 b singleton
+$ python3 - ... (match test VAs to diagnostic PA/ref transitions)
+fork data VA=803000, (parent PA, child PA, refs): [('804c9000', '804c9000', '2'), ('804c9000', '804c9000', '3'), ('805d4000', '805d4000', '2')]
+cow store va=803000 old=804c9000 new=805da000 refs=3
+cow store va=803000 old=804c9000 new=805d4000 refs=2
+cow store va=804000 old=804ca000 new=804ca000 refs=1
+cow copyout va=801000 old=804c7000 new=805d5000 refs=2
+cow copyout va=802000 old=804c8000 new=805d6000 refs=2
+cow store va=7ffff000 old=805cb000 new=805db000 refs=3
+cow store va=7ffff000 old=805cb000 new=805d3000 refs=2
+PASS: both modes graded, shared PA/ref, data/stack split, cross-page copyout, in-place promotion, read-only rejection and resource recovery.
+Evidence check exit: 0
+$ python3 - ... (scope and history check)
+PASS: only authorized source changes, new cowtest, append-only reports, preserved historical logs and existing tests.
+Scope check exit: 0

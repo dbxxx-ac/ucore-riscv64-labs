@@ -15,8 +15,10 @@
 #include <sched.h>
 #include <sync.h>
 #include <sbi.h>
+#include <proc.h>
 
 #define TICK_NUM 100
+#define RESCHED_TICKS 10
 
 static void print_ticks()
 {
@@ -51,10 +53,10 @@ void print_trapframe(struct trapframe *tf)
     cprintf("trapframe at %p\n", tf);
     // cprintf("trapframe at 0x%x\n", tf);
     print_regs(&tf->gpr);
-    cprintf("  status   0x%08x\n", tf->status);
-    cprintf("  epc      0x%08x\n", tf->epc);
-    cprintf("  tval 0x%08x\n", tf->tval);
-    cprintf("  cause    0x%08x\n", tf->cause);
+    cprintf("  status   0x%016lx\n", tf->status);
+    cprintf("  epc      0x%016lx\n", tf->epc);
+    cprintf("  tval     0x%016lx\n", tf->tval);
+    cprintf("  cause    0x%016lx\n", tf->cause);
 }
 
 void print_regs(struct pushregs *gpr)
@@ -94,11 +96,61 @@ void print_regs(struct pushregs *gpr)
 }
 
 extern struct mm_struct *check_mm_struct;
+void exception_handler(struct trapframe *tf);
 
 //lab3 请补充你在lab3中的代码
 
-//lab5 function1 YOUR CODE update exception_handler
+static void interrupt_handler(struct trapframe *tf)
+{
+    uintptr_t cause = tf->cause & ~((uintptr_t)1 << (__riscv_xlen - 1));
+    if (cause != IRQ_S_TIMER)
+    {
+        print_trapframe(tf);
+        panic("unhandled interrupt %lu", cause);
+    }
 
+    clock_set_next_event();
+    size_t elapsed = ++ticks;
+    if (current != NULL && elapsed % RESCHED_TICKS == 0)
+    {
+        current->need_resched = 1;
+    }
+    if (elapsed % TICK_NUM == 0)
+    {
+        print_ticks();
+    }
+}
+
+//lab5 function1 2513960 update exception_handler
+
+void exception_handler(struct trapframe *tf)
+{
+    if (trap_in_kernel(tf) || current == NULL)
+    {
+        print_trapframe(tf);
+        panic("unhandled exception in kernel context");
+    }
+    if (tf->cause == CAUSE_USER_ECALL)
+    {
+        // Advance before do_fork can copy the saved user context.
+        tf->epc += 4;
+        syscall();
+        return;
+    }
+
+#ifdef LAB5_COW
+    if (tf->cause == CAUSE_STORE_PAGE_FAULT &&
+        cow_handle_store(current->mm, tf->tval) == 0)
+    {
+        // Retry the store at the same EPC.
+        return;
+    }
+#endif
+    cprintf("unhandled user exception in pid %d\n", current->pid);
+    print_trapframe(tf);
+    do_exit(-E_KILLED);
+    panic("do_exit returned after a user exception");
+}
 
 static inline void trap_dispatch(struct trapframe *tf)
 {
@@ -117,7 +169,7 @@ static inline void trap_dispatch(struct trapframe *tf)
 /* *
  * trap - handles or dispatches an exception/interrupt. if and when trap() returns,
  * the code in kern/trap/trapentry.S restores the old CPU state saved in the
- * trapframe and then uses the iret instruction to return from the exception.
+ * trapframe and then uses sret to return from the exception.
  * */
 void trap(struct trapframe *tf)
 {

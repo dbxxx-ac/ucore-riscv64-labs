@@ -1,0 +1,6 @@
+$ python3 tools/cow_invariant_model.py
+Invalid observation: shared ID 0, refs 2, observer 17 -> 41; invariant rejects it.
+Checked write: writer ID 0 -> 2, refs 1 each, observer remains 17.
+Read-only write rejected; value and mappings unchanged.
+Model mappings released: all reference counts returned to zero.
+State model exit: 0

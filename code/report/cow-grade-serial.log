@@ -1,0 +1,1262 @@
+
+===== badsegment =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "badsegment".
+user panic at user/badsegment.c:10:
+    FAIL: T.T
+
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== divzero =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "divzero".
+value is -1.
+user panic at user/divzero.c:9:
+    FAIL: T.T
+
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== softint =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "softint".
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== faultread =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "faultread".
+unhandled user exception in pid 2
+trapframe at 0xffffffffc04c3ee0
+  zero     0x00000000
+  ra       0x008000bc
+  sp       0x7ffffff0
+  gp       0x00000000
+  tp       0x00000000
+  t0       0x00000000
+  t1       0x00000000
+  t2       0x00000000
+  s0       0x00000000
+  s1       0x00000000
+  a0       0x00000000
+  a1       0x00000000
+  a2       0x00000000
+  a3       0x00000000
+  a4       0x00000000
+  a5       0x00000000
+  a6       0x00000000
+  a7       0x00000000
+  s2       0x00000000
+  s3       0x00000000
+  s4       0x00000000
+  s5       0x00000000
+  s6       0x00000000
+  s7       0x00000000
+  s8       0x00000000
+  s9       0x00000000
+  s10      0x00000000
+  s11      0x00000000
+  t3       0x00000000
+  t4       0x00000000
+  t5       0x00000000
+  t6       0x00000000
+  status   0x8000000000046020
+  epc      0x00000000008004ca
+  tval     0x0000000000000000
+  cause    0x000000000000000d
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== faultreadkernel =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "faultreadkernel".
+unhandled user exception in pid 2
+trapframe at 0xffffffffc04c3ee0
+  zero     0x00000000
+  ra       0x0080011e
+  sp       0x7ffffff0
+  gp       0x00000000
+  tp       0x00000000
+  t0       0x00000000
+  t1       0x00000000
+  t2       0x00000000
+  s0       0x00000000
+  s1       0x00000000
+  a0       0x00000000
+  a1       0x00000000
+  a2       0x00000000
+  a3       0x00000000
+  a4       0x00000000
+  a5       0xfac00000
+  a6       0x00000000
+  a7       0x00000000
+  s2       0x00000000
+  s3       0x00000000
+  s4       0x00000000
+  s5       0x00000000
+  s6       0x00000000
+  s7       0x00000000
+  s8       0x00000000
+  s9       0x00000000
+  s10      0x00000000
+  s11      0x00000000
+  t3       0x00000000
+  t4       0x00000000
+  t5       0x00000000
+  t6       0x00000000
+  status   0x8000000000046020
+  epc      0x0000000000800532
+  tval     0x00000000fac00000
+  cause    0x000000000000000d
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== hello =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "hello".
+Hello world!!.
+I am process 2.
+hello pass.
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== testbss =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "testbss".
+Making sure bss works right...
+Yes, good.  Now doing a wild write off the end...
+testbss may pass.
+unhandled user exception in pid 2
+trapframe at 0xffffffffc04c3ee0
+  zero     0x00000000
+  ra       0x008005cc
+  sp       0x7fffffe0
+  gp       0x00000000
+  tp       0x00000000
+  t0       0x00000000
+  t1       0x7fffffa8
+  t2       0x00000000
+  s0       0x00000000
+  s1       0x00000000
+  a0       0x00000000
+  a1       0x0000000a
+  a2       0x00000000
+  a3       0x00000000
+  a4       0x00000000
+  a5       0x00c025ce
+  a6       0x00000000
+  a7       0x00000000
+  s2       0x00000000
+  s3       0x00000000
+  s4       0x00000000
+  s5       0x00000000
+  s6       0x00000000
+  s7       0x00000000
+  s8       0x00000000
+  s9       0x00000000
+  s10      0x00000000
+  s11      0x00000000
+  t3       0x008009e8
+  t4       0x00000000
+  t5       0x00000000
+  t6       0x00000000
+  status   0x8000000000046020
+  epc      0x00000000008005d2
+  tval     0x0000000000c02000
+  cause    0x000000000000000f
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== pgdir =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "pgdir".
+I am 2, print pgdir.
+Sv39 current page table: leaf mappings (VA, PA, size, urwx)
+  VA 0000000000800000 -> PA 00000000804c5000 size 4096 ur-x
+  VA 000000007ff01000 -> PA 00000000804c8000 size 4096 urw-
+  VA 000000007ff02000 -> PA 00000000804cb000 size 4096 urw-
+  VA 000000007ff03000 -> PA 00000000804cc000 size 4096 urw-
+  VA 000000007ff04000 -> PA 00000000804cd000 size 4096 urw-
+  VA 000000007ff05000 -> PA 00000000804ce000 size 4096 urw-
+  VA 000000007ff06000 -> PA 00000000804cf000 size 4096 urw-
+  VA 000000007ff07000 -> PA 00000000804d0000 size 4096 urw-
+  VA 000000007ff08000 -> PA 00000000804d1000 size 4096 urw-
+  VA 000000007ff09000 -> PA 00000000804d2000 size 4096 urw-
+  VA 000000007ff0a000 -> PA 00000000804d3000 size 4096 urw-
+  VA 000000007ff0b000 -> PA 00000000804d4000 size 4096 urw-
+  VA 000000007ff0c000 -> PA 00000000804d5000 size 4096 urw-
+  VA 000000007ff0d000 -> PA 00000000804d6000 size 4096 urw-
+  VA 000000007ff0e000 -> PA 00000000804d7000 size 4096 urw-
+  VA 000000007ff0f000 -> PA 00000000804d8000 size 4096 urw-
+  VA 000000007ff10000 -> PA 00000000804d9000 size 4096 urw-
+  VA 000000007ff11000 -> PA 00000000804da000 size 4096 urw-
+  VA 000000007ff12000 -> PA 00000000804db000 size 4096 urw-
+  VA 000000007ff13000 -> PA 00000000804dc000 size 4096 urw-
+  VA 000000007ff14000 -> PA 00000000804dd000 size 4096 urw-
+  VA 000000007ff15000 -> PA 00000000804de000 size 4096 urw-
+  VA 000000007ff16000 -> PA 00000000804df000 size 4096 urw-
+  VA 000000007ff17000 -> PA 00000000804e0000 size 4096 urw-
+  VA 000000007ff18000 -> PA 00000000804e1000 size 4096 urw-
+  VA 000000007ff19000 -> PA 00000000804e2000 size 4096 urw-
+  VA 000000007ff1a000 -> PA 00000000804e3000 size 4096 urw-
+  VA 000000007ff1b000 -> PA 00000000804e4000 size 4096 urw-
+  VA 000000007ff1c000 -> PA 00000000804e5000 size 4096 urw-
+  VA 000000007ff1d000 -> PA 00000000804e6000 size 4096 urw-
+  VA 000000007ff1e000 -> PA 00000000804e7000 size 4096 urw-
+  VA 000000007ff1f000 -> PA 00000000804e8000 size 4096 urw-
+  VA 000000007ff20000 -> PA 00000000804e9000 size 4096 urw-
+  VA 000000007ff21000 -> PA 00000000804ea000 size 4096 urw-
+  VA 000000007ff22000 -> PA 00000000804eb000 size 4096 urw-
+  VA 000000007ff23000 -> PA 00000000804ec000 size 4096 urw-
+  VA 000000007ff24000 -> PA 00000000804ed000 size 4096 urw-
+  VA 000000007ff25000 -> PA 00000000804ee000 size 4096 urw-
+  VA 000000007ff26000 -> PA 00000000804ef000 size 4096 urw-
+  VA 000000007ff27000 -> PA 00000000804f0000 size 4096 urw-
+  VA 000000007ff28000 -> PA 00000000804f1000 size 4096 urw-
+  VA 000000007ff29000 -> PA 00000000804f2000 size 4096 urw-
+  VA 000000007ff2a000 -> PA 00000000804f3000 size 4096 urw-
+  VA 000000007ff2b000 -> PA 00000000804f4000 size 4096 urw-
+  VA 000000007ff2c000 -> PA 00000000804f5000 size 4096 urw-
+  VA 000000007ff2d000 -> PA 00000000804f6000 size 4096 urw-
+  VA 000000007ff2e000 -> PA 00000000804f7000 size 4096 urw-
+  VA 000000007ff2f000 -> PA 00000000804f8000 size 4096 urw-
+  VA 000000007ff30000 -> PA 00000000804f9000 size 4096 urw-
+  VA 000000007ff31000 -> PA 00000000804fa000 size 4096 urw-
+  VA 000000007ff32000 -> PA 00000000804fb000 size 4096 urw-
+  VA 000000007ff33000 -> PA 00000000804fc000 size 4096 urw-
+  VA 000000007ff34000 -> PA 00000000804fd000 size 4096 urw-
+  VA 000000007ff35000 -> PA 00000000804fe000 size 4096 urw-
+  VA 000000007ff36000 -> PA 00000000804ff000 size 4096 urw-
+  VA 000000007ff37000 -> PA 0000000080500000 size 4096 urw-
+  VA 000000007ff38000 -> PA 0000000080501000 size 4096 urw-
+  VA 000000007ff39000 -> PA 0000000080502000 size 4096 urw-
+  VA 000000007ff3a000 -> PA 0000000080503000 size 4096 urw-
+  VA 000000007ff3b000 -> PA 0000000080504000 size 4096 urw-
+  VA 000000007ff3c000 -> PA 0000000080505000 size 4096 urw-
+  VA 000000007ff3d000 -> PA 0000000080506000 size 4096 urw-
+  VA 000000007ff3e000 -> PA 0000000080507000 size 4096 urw-
+  VA 000000007ff3f000 -> PA 0000000080508000 size 4096 urw-
+  VA 000000007ff40000 -> PA 0000000080509000 size 4096 urw-
+  VA 000000007ff41000 -> PA 000000008050a000 size 4096 urw-
+  VA 000000007ff42000 -> PA 000000008050b000 size 4096 urw-
+  VA 000000007ff43000 -> PA 000000008050c000 size 4096 urw-
+  VA 000000007ff44000 -> PA 000000008050d000 size 4096 urw-
+  VA 000000007ff45000 -> PA 000000008050e000 size 4096 urw-
+  VA 000000007ff46000 -> PA 000000008050f000 size 4096 urw-
+  VA 000000007ff47000 -> PA 0000000080510000 size 4096 urw-
+  VA 000000007ff48000 -> PA 0000000080511000 size 4096 urw-
+  VA 000000007ff49000 -> PA 0000000080512000 size 4096 urw-
+  VA 000000007ff4a000 -> PA 0000000080513000 size 4096 urw-
+  VA 000000007ff4b000 -> PA 0000000080514000 size 4096 urw-
+  VA 000000007ff4c000 -> PA 0000000080515000 size 4096 urw-
+  VA 000000007ff4d000 -> PA 0000000080516000 size 4096 urw-
+  VA 000000007ff4e000 -> PA 0000000080517000 size 4096 urw-
+  VA 000000007ff4f000 -> PA 0000000080518000 size 4096 urw-
+  VA 000000007ff50000 -> PA 0000000080519000 size 4096 urw-
+  VA 000000007ff51000 -> PA 000000008051a000 size 4096 urw-
+  VA 000000007ff52000 -> PA 000000008051b000 size 4096 urw-
+  VA 000000007ff53000 -> PA 000000008051c000 size 4096 urw-
+  VA 000000007ff54000 -> PA 000000008051d000 size 4096 urw-
+  VA 000000007ff55000 -> PA 000000008051e000 size 4096 urw-
+  VA 000000007ff56000 -> PA 000000008051f000 size 4096 urw-
+  VA 000000007ff57000 -> PA 0000000080520000 size 4096 urw-
+  VA 000000007ff58000 -> PA 0000000080521000 size 4096 urw-
+  VA 000000007ff59000 -> PA 0000000080522000 size 4096 urw-
+  VA 000000007ff5a000 -> PA 0000000080523000 size 4096 urw-
+  VA 000000007ff5b000 -> PA 0000000080524000 size 4096 urw-
+  VA 000000007ff5c000 -> PA 0000000080525000 size 4096 urw-
+  VA 000000007ff5d000 -> PA 0000000080526000 size 4096 urw-
+  VA 000000007ff5e000 -> PA 0000000080527000 size 4096 urw-
+  VA 000000007ff5f000 -> PA 0000000080528000 size 4096 urw-
+  VA 000000007ff60000 -> PA 0000000080529000 size 4096 urw-
+  VA 000000007ff61000 -> PA 000000008052a000 size 4096 urw-
+  VA 000000007ff62000 -> PA 000000008052b000 size 4096 urw-
+  VA 000000007ff63000 -> PA 000000008052c000 size 4096 urw-
+  VA 000000007ff64000 -> PA 000000008052d000 size 4096 urw-
+  VA 000000007ff65000 -> PA 000000008052e000 size 4096 urw-
+  VA 000000007ff66000 -> PA 000000008052f000 size 4096 urw-
+  VA 000000007ff67000 -> PA 0000000080530000 size 4096 urw-
+  VA 000000007ff68000 -> PA 0000000080531000 size 4096 urw-
+  VA 000000007ff69000 -> PA 0000000080532000 size 4096 urw-
+  VA 000000007ff6a000 -> PA 0000000080533000 size 4096 urw-
+  VA 000000007ff6b000 -> PA 0000000080534000 size 4096 urw-
+  VA 000000007ff6c000 -> PA 0000000080535000 size 4096 urw-
+  VA 000000007ff6d000 -> PA 0000000080536000 size 4096 urw-
+  VA 000000007ff6e000 -> PA 0000000080537000 size 4096 urw-
+  VA 000000007ff6f000 -> PA 0000000080538000 size 4096 urw-
+  VA 000000007ff70000 -> PA 0000000080539000 size 4096 urw-
+  VA 000000007ff71000 -> PA 000000008053a000 size 4096 urw-
+  VA 000000007ff72000 -> PA 000000008053b000 size 4096 urw-
+  VA 000000007ff73000 -> PA 000000008053c000 size 4096 urw-
+  VA 000000007ff74000 -> PA 000000008053d000 size 4096 urw-
+  VA 000000007ff75000 -> PA 000000008053e000 size 4096 urw-
+  VA 000000007ff76000 -> PA 000000008053f000 size 4096 urw-
+  VA 000000007ff77000 -> PA 0000000080540000 size 4096 urw-
+  VA 000000007ff78000 -> PA 0000000080541000 size 4096 urw-
+  VA 000000007ff79000 -> PA 0000000080542000 size 4096 urw-
+  VA 000000007ff7a000 -> PA 0000000080543000 size 4096 urw-
+  VA 000000007ff7b000 -> PA 0000000080544000 size 4096 urw-
+  VA 000000007ff7c000 -> PA 0000000080545000 size 4096 urw-
+  VA 000000007ff7d000 -> PA 0000000080546000 size 4096 urw-
+  VA 000000007ff7e000 -> PA 0000000080547000 size 4096 urw-
+  VA 000000007ff7f000 -> PA 0000000080548000 size 4096 urw-
+  VA 000000007ff80000 -> PA 0000000080549000 size 4096 urw-
+  VA 000000007ff81000 -> PA 000000008054a000 size 4096 urw-
+  VA 000000007ff82000 -> PA 000000008054b000 size 4096 urw-
+  VA 000000007ff83000 -> PA 000000008054c000 size 4096 urw-
+  VA 000000007ff84000 -> PA 000000008054d000 size 4096 urw-
+  VA 000000007ff85000 -> PA 000000008054e000 size 4096 urw-
+  VA 000000007ff86000 -> PA 000000008054f000 size 4096 urw-
+  VA 000000007ff87000 -> PA 0000000080550000 size 4096 urw-
+  VA 000000007ff88000 -> PA 0000000080551000 size 4096 urw-
+  VA 000000007ff89000 -> PA 0000000080552000 size 4096 urw-
+  VA 000000007ff8a000 -> PA 0000000080553000 size 4096 urw-
+  VA 000000007ff8b000 -> PA 0000000080554000 size 4096 urw-
+  VA 000000007ff8c000 -> PA 0000000080555000 size 4096 urw-
+  VA 000000007ff8d000 -> PA 0000000080556000 size 4096 urw-
+  VA 000000007ff8e000 -> PA 0000000080557000 size 4096 urw-
+  VA 000000007ff8f000 -> PA 0000000080558000 size 4096 urw-
+  VA 000000007ff90000 -> PA 0000000080559000 size 4096 urw-
+  VA 000000007ff91000 -> PA 000000008055a000 size 4096 urw-
+  VA 000000007ff92000 -> PA 000000008055b000 size 4096 urw-
+  VA 000000007ff93000 -> PA 000000008055c000 size 4096 urw-
+  VA 000000007ff94000 -> PA 000000008055d000 size 4096 urw-
+  VA 000000007ff95000 -> PA 000000008055e000 size 4096 urw-
+  VA 000000007ff96000 -> PA 000000008055f000 size 4096 urw-
+  VA 000000007ff97000 -> PA 0000000080560000 size 4096 urw-
+  VA 000000007ff98000 -> PA 0000000080561000 size 4096 urw-
+  VA 000000007ff99000 -> PA 0000000080562000 size 4096 urw-
+  VA 000000007ff9a000 -> PA 0000000080563000 size 4096 urw-
+  VA 000000007ff9b000 -> PA 0000000080564000 size 4096 urw-
+  VA 000000007ff9c000 -> PA 0000000080565000 size 4096 urw-
+  VA 000000007ff9d000 -> PA 0000000080566000 size 4096 urw-
+  VA 000000007ff9e000 -> PA 0000000080567000 size 4096 urw-
+  VA 000000007ff9f000 -> PA 0000000080568000 size 4096 urw-
+  VA 000000007ffa0000 -> PA 0000000080569000 size 4096 urw-
+  VA 000000007ffa1000 -> PA 000000008056a000 size 4096 urw-
+  VA 000000007ffa2000 -> PA 000000008056b000 size 4096 urw-
+  VA 000000007ffa3000 -> PA 000000008056c000 size 4096 urw-
+  VA 000000007ffa4000 -> PA 000000008056d000 size 4096 urw-
+  VA 000000007ffa5000 -> PA 000000008056e000 size 4096 urw-
+  VA 000000007ffa6000 -> PA 000000008056f000 size 4096 urw-
+  VA 000000007ffa7000 -> PA 0000000080570000 size 4096 urw-
+  VA 000000007ffa8000 -> PA 0000000080571000 size 4096 urw-
+  VA 000000007ffa9000 -> PA 0000000080572000 size 4096 urw-
+  VA 000000007ffaa000 -> PA 0000000080573000 size 4096 urw-
+  VA 000000007ffab000 -> PA 0000000080574000 size 4096 urw-
+  VA 000000007ffac000 -> PA 0000000080575000 size 4096 urw-
+  VA 000000007ffad000 -> PA 0000000080576000 size 4096 urw-
+  VA 000000007ffae000 -> PA 0000000080577000 size 4096 urw-
+  VA 000000007ffaf000 -> PA 0000000080578000 size 4096 urw-
+  VA 000000007ffb0000 -> PA 0000000080579000 size 4096 urw-
+  VA 000000007ffb1000 -> PA 000000008057a000 size 4096 urw-
+  VA 000000007ffb2000 -> PA 000000008057b000 size 4096 urw-
+  VA 000000007ffb3000 -> PA 000000008057c000 size 4096 urw-
+  VA 000000007ffb4000 -> PA 000000008057d000 size 4096 urw-
+  VA 000000007ffb5000 -> PA 000000008057e000 size 4096 urw-
+  VA 000000007ffb6000 -> PA 000000008057f000 size 4096 urw-
+  VA 000000007ffb7000 -> PA 0000000080580000 size 4096 urw-
+  VA 000000007ffb8000 -> PA 0000000080581000 size 4096 urw-
+  VA 000000007ffb9000 -> PA 0000000080582000 size 4096 urw-
+  VA 000000007ffba000 -> PA 0000000080583000 size 4096 urw-
+  VA 000000007ffbb000 -> PA 0000000080584000 size 4096 urw-
+  VA 000000007ffbc000 -> PA 0000000080585000 size 4096 urw-
+  VA 000000007ffbd000 -> PA 0000000080586000 size 4096 urw-
+  VA 000000007ffbe000 -> PA 0000000080587000 size 4096 urw-
+  VA 000000007ffbf000 -> PA 0000000080588000 size 4096 urw-
+  VA 000000007ffc0000 -> PA 0000000080589000 size 4096 urw-
+  VA 000000007ffc1000 -> PA 000000008058a000 size 4096 urw-
+  VA 000000007ffc2000 -> PA 000000008058b000 size 4096 urw-
+  VA 000000007ffc3000 -> PA 000000008058c000 size 4096 urw-
+  VA 000000007ffc4000 -> PA 000000008058d000 size 4096 urw-
+  VA 000000007ffc5000 -> PA 000000008058e000 size 4096 urw-
+  VA 000000007ffc6000 -> PA 000000008058f000 size 4096 urw-
+  VA 000000007ffc7000 -> PA 0000000080590000 size 4096 urw-
+  VA 000000007ffc8000 -> PA 0000000080591000 size 4096 urw-
+  VA 000000007ffc9000 -> PA 0000000080592000 size 4096 urw-
+  VA 000000007ffca000 -> PA 0000000080593000 size 4096 urw-
+  VA 000000007ffcb000 -> PA 0000000080594000 size 4096 urw-
+  VA 000000007ffcc000 -> PA 0000000080595000 size 4096 urw-
+  VA 000000007ffcd000 -> PA 0000000080596000 size 4096 urw-
+  VA 000000007ffce000 -> PA 0000000080597000 size 4096 urw-
+  VA 000000007ffcf000 -> PA 0000000080598000 size 4096 urw-
+  VA 000000007ffd0000 -> PA 0000000080599000 size 4096 urw-
+  VA 000000007ffd1000 -> PA 000000008059a000 size 4096 urw-
+  VA 000000007ffd2000 -> PA 000000008059b000 size 4096 urw-
+  VA 000000007ffd3000 -> PA 000000008059c000 size 4096 urw-
+  VA 000000007ffd4000 -> PA 000000008059d000 size 4096 urw-
+  VA 000000007ffd5000 -> PA 000000008059e000 size 4096 urw-
+  VA 000000007ffd6000 -> PA 000000008059f000 size 4096 urw-
+  VA 000000007ffd7000 -> PA 00000000805a0000 size 4096 urw-
+  VA 000000007ffd8000 -> PA 00000000805a1000 size 4096 urw-
+  VA 000000007ffd9000 -> PA 00000000805a2000 size 4096 urw-
+  VA 000000007ffda000 -> PA 00000000805a3000 size 4096 urw-
+  VA 000000007ffdb000 -> PA 00000000805a4000 size 4096 urw-
+  VA 000000007ffdc000 -> PA 00000000805a5000 size 4096 urw-
+  VA 000000007ffdd000 -> PA 00000000805a6000 size 4096 urw-
+  VA 000000007ffde000 -> PA 00000000805a7000 size 4096 urw-
+  VA 000000007ffdf000 -> PA 00000000805a8000 size 4096 urw-
+  VA 000000007ffe0000 -> PA 00000000805a9000 size 4096 urw-
+  VA 000000007ffe1000 -> PA 00000000805aa000 size 4096 urw-
+  VA 000000007ffe2000 -> PA 00000000805ab000 size 4096 urw-
+  VA 000000007ffe3000 -> PA 00000000805ac000 size 4096 urw-
+  VA 000000007ffe4000 -> PA 00000000805ad000 size 4096 urw-
+  VA 000000007ffe5000 -> PA 00000000805ae000 size 4096 urw-
+  VA 000000007ffe6000 -> PA 00000000805af000 size 4096 urw-
+  VA 000000007ffe7000 -> PA 00000000805b0000 size 4096 urw-
+  VA 000000007ffe8000 -> PA 00000000805b1000 size 4096 urw-
+  VA 000000007ffe9000 -> PA 00000000805b2000 size 4096 urw-
+  VA 000000007ffea000 -> PA 00000000805b3000 size 4096 urw-
+  VA 000000007ffeb000 -> PA 00000000805b4000 size 4096 urw-
+  VA 000000007ffec000 -> PA 00000000805b5000 size 4096 urw-
+  VA 000000007ffed000 -> PA 00000000805b6000 size 4096 urw-
+  VA 000000007ffee000 -> PA 00000000805b7000 size 4096 urw-
+  VA 000000007ffef000 -> PA 00000000805b8000 size 4096 urw-
+  VA 000000007fff0000 -> PA 00000000805b9000 size 4096 urw-
+  VA 000000007fff1000 -> PA 00000000805ba000 size 4096 urw-
+  VA 000000007fff2000 -> PA 00000000805bb000 size 4096 urw-
+  VA 000000007fff3000 -> PA 00000000805bc000 size 4096 urw-
+  VA 000000007fff4000 -> PA 00000000805bd000 size 4096 urw-
+  VA 000000007fff5000 -> PA 00000000805be000 size 4096 urw-
+  VA 000000007fff6000 -> PA 00000000805bf000 size 4096 urw-
+  VA 000000007fff7000 -> PA 00000000805c0000 size 4096 urw-
+  VA 000000007fff8000 -> PA 00000000805c1000 size 4096 urw-
+  VA 000000007fff9000 -> PA 00000000805c2000 size 4096 urw-
+  VA 000000007fffa000 -> PA 00000000805c3000 size 4096 urw-
+  VA 000000007fffb000 -> PA 00000000805c4000 size 4096 urw-
+  VA 000000007fffc000 -> PA 00000000805c5000 size 4096 urw-
+  VA 000000007fffd000 -> PA 00000000805c6000 size 4096 urw-
+  VA 000000007fffe000 -> PA 00000000805c7000 size 4096 urw-
+  VA 000000007ffff000 -> PA 00000000805c8000 size 4096 urw-
+  VA ffffffffc0000000 -> PA 0000000080000000 size 1073741824 -rwx
+pgdir pass.
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== yield =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "yield".
+Hello, I am process 2.
+Back in process 2, iteration 0.
+Back in process 2, iteration 1.
+Back in process 2, iteration 2.
+Back in process 2, iteration 3.
+Back in process 2, iteration 4.
+All done in process 2.
+yield pass.
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== badarg =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "badarg".
+fork ok.
+badarg pass.
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== exit =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "exit".
+I am the parent. Forking the child...
+I am parent, fork a child pid 3
+I am the parent, waiting now..
+I am the child.
+waitpid 3 ok.
+exit pass.
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== spin =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "spin".
+I am the parent. Forking the child...
+I am the parent. Running the child...
+I am the child. spinning ...
+I am the parent.  Killing the child...
+kill returns 0
+wait returns 0
+spin may pass.
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 2, free pages 31550 -> 31550
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.
+
+===== forktest =====
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205f74 (virtual)
+  edata  0xc02b9600 (virtual)
+  end    0xc02bdab4 (virtual)
+Kernel executable memory footprint: 759KB
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02be000, PA [0x00000000802be000, 0x00000000804be000)
+page_init: free RAM [0x00000000804be000, 0x0000000088000000), 31554 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+[Test Process Create] PASS
+++ setup timer interrupts
+[Test Syscall] PASS
+[Test Process Control] PASS
+kernel_execve: pid = 2, name = "forktest".
+I am child 31
+I am child 30
+I am child 29
+I am child 27
+I am child 26
+I am child 25
+I am child 24
+I am child 23
+I am child 22
+I am child 21
+I am child 20
+I am child 19
+I am child 18
+I am child 17
+I am child 16
+I am child 15
+I am child 14
+I am child 13
+I am child 12
+I am child 11
+I am child 10
+I am child 9
+I am child 8
+I am child 7
+I am child 6
+I am child 5
+I am child 4
+I am child 3
+I am child 2
+I am child 1
+I am child 0
+I am child 28
+forktest pass.
+all user-mode processes have quit.
+init resources: live bytes 576 -> 576, pool pages 2 -> 5, free pages 31550 -> 31547
+init check memory pass.
+100 ticks
+End of Test.
+kernel panic at kern/trap/trap.c:28:
+    EOT: kernel seems ok.

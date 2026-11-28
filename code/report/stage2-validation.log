@@ -1,0 +1,563 @@
+$ make V= OBJDIR="$work/obj" BINDIR="$work/bin" "$work/obj"/kern/{trap/trapentry,trap/trap,syscall/syscall,mm/pmm}.o
++ cc kern/trap/trapentry.S
+riscv64-unknown-elf-gcc -Ikern/trap/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/trap/trapentry.S -o /tmp/lab5-stage2.JaTSb3/obj/kern/trap/trapentry.o
++ cc kern/trap/trap.c
+riscv64-unknown-elf-gcc -Ikern/trap/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/trap/trap.c -o /tmp/lab5-stage2.JaTSb3/obj/kern/trap/trap.o
++ cc kern/syscall/syscall.c
+riscv64-unknown-elf-gcc -Ikern/syscall/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/syscall/syscall.c -o /tmp/lab5-stage2.JaTSb3/obj/kern/syscall/syscall.o
++ cc kern/mm/pmm.c
+riscv64-unknown-elf-gcc -Ikern/mm/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc  -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/mm/pmm.c -o /tmp/lab5-stage2.JaTSb3/obj/kern/mm/pmm.o
+Object build exit: 0
+$ make V= DEFS=-DDEBUG_GRADE OBJDIR="$work/debug-obj" BINDIR="$work/debug-bin" "$work/debug-obj/kern/trap/trap.o"
++ cc kern/trap/trap.c
+riscv64-unknown-elf-gcc -Ikern/trap/ -mcmodel=medany -O2 -std=gnu99 -Wno-unused -fno-builtin -Wall -nostdinc -DDEBUG_GRADE -fno-stack-protector -ffunction-sections -fdata-sections -g -Ilibs/ -Ikern/debug/ -Ikern/driver/ -Ikern/trap/ -Ikern/mm/ -Ikern/libs/ -Ikern/sync/ -Ikern/fs/ -Ikern/process -Ikern/schedule -Ikern/syscall -c kern/trap/trap.c -o /tmp/lab5-stage2.JaTSb3/debug-obj/kern/trap/trap.o
+DEBUG_GRADE object build exit: 0
+$ riscv64-unknown-elf-gdb -batch -ex "file .../trap.o" -ex "ptype /o struct pushregs" -ex "ptype /o struct trapframe"
+/* offset    |  size */  type = struct pushregs {
+/*    0      |     8 */    uintptr_t zero;
+/*    8      |     8 */    uintptr_t ra;
+/*   16      |     8 */    uintptr_t sp;
+/*   24      |     8 */    uintptr_t gp;
+/*   32      |     8 */    uintptr_t tp;
+/*   40      |     8 */    uintptr_t t0;
+/*   48      |     8 */    uintptr_t t1;
+/*   56      |     8 */    uintptr_t t2;
+/*   64      |     8 */    uintptr_t s0;
+/*   72      |     8 */    uintptr_t s1;
+/*   80      |     8 */    uintptr_t a0;
+/*   88      |     8 */    uintptr_t a1;
+/*   96      |     8 */    uintptr_t a2;
+/*  104      |     8 */    uintptr_t a3;
+/*  112      |     8 */    uintptr_t a4;
+/*  120      |     8 */    uintptr_t a5;
+/*  128      |     8 */    uintptr_t a6;
+/*  136      |     8 */    uintptr_t a7;
+/*  144      |     8 */    uintptr_t s2;
+/*  152      |     8 */    uintptr_t s3;
+/*  160      |     8 */    uintptr_t s4;
+/*  168      |     8 */    uintptr_t s5;
+/*  176      |     8 */    uintptr_t s6;
+/*  184      |     8 */    uintptr_t s7;
+/*  192      |     8 */    uintptr_t s8;
+/*  200      |     8 */    uintptr_t s9;
+/*  208      |     8 */    uintptr_t s10;
+/*  216      |     8 */    uintptr_t s11;
+/*  224      |     8 */    uintptr_t t3;
+/*  232      |     8 */    uintptr_t t4;
+/*  240      |     8 */    uintptr_t t5;
+/*  248      |     8 */    uintptr_t t6;
+
+                           /* total size (bytes):  256 */
+                         }
+/* offset    |  size */  type = struct trapframe {
+/*    0      |   256 */    struct pushregs {
+/*    0      |     8 */        uintptr_t zero;
+/*    8      |     8 */        uintptr_t ra;
+/*   16      |     8 */        uintptr_t sp;
+/*   24      |     8 */        uintptr_t gp;
+/*   32      |     8 */        uintptr_t tp;
+/*   40      |     8 */        uintptr_t t0;
+/*   48      |     8 */        uintptr_t t1;
+/*   56      |     8 */        uintptr_t t2;
+/*   64      |     8 */        uintptr_t s0;
+/*   72      |     8 */        uintptr_t s1;
+/*   80      |     8 */        uintptr_t a0;
+/*   88      |     8 */        uintptr_t a1;
+/*   96      |     8 */        uintptr_t a2;
+/*  104      |     8 */        uintptr_t a3;
+/*  112      |     8 */        uintptr_t a4;
+/*  120      |     8 */        uintptr_t a5;
+/*  128      |     8 */        uintptr_t a6;
+/*  136      |     8 */        uintptr_t a7;
+/*  144      |     8 */        uintptr_t s2;
+/*  152      |     8 */        uintptr_t s3;
+/*  160      |     8 */        uintptr_t s4;
+/*  168      |     8 */        uintptr_t s5;
+/*  176      |     8 */        uintptr_t s6;
+/*  184      |     8 */        uintptr_t s7;
+/*  192      |     8 */        uintptr_t s8;
+/*  200      |     8 */        uintptr_t s9;
+/*  208      |     8 */        uintptr_t s10;
+/*  216      |     8 */        uintptr_t s11;
+/*  224      |     8 */        uintptr_t t3;
+/*  232      |     8 */        uintptr_t t4;
+/*  240      |     8 */        uintptr_t t5;
+/*  248      |     8 */        uintptr_t t6;
+
+                               /* total size (bytes):  256 */
+                           } gpr;
+/*  256      |     8 */    uintptr_t status;
+/*  264      |     8 */    uintptr_t epc;
+/*  272      |     8 */    uintptr_t tval;
+/*  280      |     8 */    uintptr_t cause;
+
+                           /* total size (bytes):  288 */
+                         }
+$ riscv64-unknown-elf-objdump -dr .../trapentry.o
+
+/tmp/lab5-stage2.JaTSb3/obj/kern/trap/trapentry.o:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000000000 <__alltraps-0x2>:
+   0:	0001                	nop
+			0: R_RISCV_ALIGN	*ABS*+0x2
+
+0000000000000002 <__alltraps>:
+   2:	14011173          	csrrw	sp,sscratch,sp
+   6:	00011463          	bnez	sp,e <.LL0002>
+			6: R_RISCV_BRANCH	.LL0002
+   a:	14002173          	csrr	sp,sscratch
+
+000000000000000e <.LL0002>:
+   e:	712d                	addi	sp,sp,-288
+  10:	e002                	sd	zero,0(sp)
+  12:	e406                	sd	ra,8(sp)
+  14:	ec0e                	sd	gp,24(sp)
+  16:	f012                	sd	tp,32(sp)
+  18:	f416                	sd	t0,40(sp)
+  1a:	f81a                	sd	t1,48(sp)
+  1c:	fc1e                	sd	t2,56(sp)
+  1e:	e0a2                	sd	s0,64(sp)
+  20:	e4a6                	sd	s1,72(sp)
+  22:	e8aa                	sd	a0,80(sp)
+  24:	ecae                	sd	a1,88(sp)
+  26:	f0b2                	sd	a2,96(sp)
+  28:	f4b6                	sd	a3,104(sp)
+  2a:	f8ba                	sd	a4,112(sp)
+  2c:	fcbe                	sd	a5,120(sp)
+  2e:	e142                	sd	a6,128(sp)
+  30:	e546                	sd	a7,136(sp)
+  32:	e94a                	sd	s2,144(sp)
+  34:	ed4e                	sd	s3,152(sp)
+  36:	f152                	sd	s4,160(sp)
+  38:	f556                	sd	s5,168(sp)
+  3a:	f95a                	sd	s6,176(sp)
+  3c:	fd5e                	sd	s7,184(sp)
+  3e:	e1e2                	sd	s8,192(sp)
+  40:	e5e6                	sd	s9,200(sp)
+  42:	e9ea                	sd	s10,208(sp)
+  44:	edee                	sd	s11,216(sp)
+  46:	f1f2                	sd	t3,224(sp)
+  48:	f5f6                	sd	t4,232(sp)
+  4a:	f9fa                	sd	t5,240(sp)
+  4c:	fdfe                	sd	t6,248(sp)
+  4e:	14001473          	csrrw	s0,sscratch,zero
+  52:	100024f3          	csrr	s1,sstatus
+  56:	14102973          	csrr	s2,sepc
+  5a:	143029f3          	csrr	s3,stval
+  5e:	14202a73          	csrr	s4,scause
+  62:	e822                	sd	s0,16(sp)
+  64:	e226                	sd	s1,256(sp)
+  66:	e64a                	sd	s2,264(sp)
+  68:	ea4e                	sd	s3,272(sp)
+  6a:	ee52                	sd	s4,280(sp)
+  6c:	850a                	mv	a0,sp
+  6e:	00000097          	auipc	ra,0x0
+			6e: R_RISCV_CALL	trap
+			6e: R_RISCV_RELAX	*ABS*
+  72:	000080e7          	jalr	ra # 6e <.LL0002+0x60>
+
+0000000000000076 <__trapret>:
+  76:	6292                	ld	t0,256(sp)
+  78:	6332                	ld	t1,264(sp)
+  7a:	14131073          	csrw	sepc,t1
+  7e:	ffd2f293          	andi	t0,t0,-3
+  82:	10029073          	csrw	sstatus,t0
+  86:	1002f293          	andi	t0,t0,256
+  8a:	4301                	li	t1,0
+  8c:	00029463          	bnez	t0,94 <.L1^B1>
+			8c: R_RISCV_BRANCH	.L1^B1
+  90:	12010313          	addi	t1,sp,288
+
+0000000000000094 <.L1^B1>:
+  94:	14031073          	csrw	sscratch,t1
+  98:	60a2                	ld	ra,8(sp)
+  9a:	61e2                	ld	gp,24(sp)
+  9c:	7202                	ld	tp,32(sp)
+  9e:	72a2                	ld	t0,40(sp)
+  a0:	7342                	ld	t1,48(sp)
+  a2:	73e2                	ld	t2,56(sp)
+  a4:	6406                	ld	s0,64(sp)
+  a6:	64a6                	ld	s1,72(sp)
+  a8:	6546                	ld	a0,80(sp)
+  aa:	65e6                	ld	a1,88(sp)
+  ac:	7606                	ld	a2,96(sp)
+  ae:	76a6                	ld	a3,104(sp)
+  b0:	7746                	ld	a4,112(sp)
+  b2:	77e6                	ld	a5,120(sp)
+  b4:	680a                	ld	a6,128(sp)
+  b6:	68aa                	ld	a7,136(sp)
+  b8:	694a                	ld	s2,144(sp)
+  ba:	69ea                	ld	s3,152(sp)
+  bc:	7a0a                	ld	s4,160(sp)
+  be:	7aaa                	ld	s5,168(sp)
+  c0:	7b4a                	ld	s6,176(sp)
+  c2:	7bea                	ld	s7,184(sp)
+  c4:	6c0e                	ld	s8,192(sp)
+  c6:	6cae                	ld	s9,200(sp)
+  c8:	6d4e                	ld	s10,208(sp)
+  ca:	6dee                	ld	s11,216(sp)
+  cc:	7e0e                	ld	t3,224(sp)
+  ce:	7eae                	ld	t4,232(sp)
+  d0:	7f4e                	ld	t5,240(sp)
+  d2:	7fee                	ld	t6,248(sp)
+  d4:	6142                	ld	sp,16(sp)
+  d6:	10200073          	sret
+
+00000000000000da <forkrets>:
+  da:	812a                	mv	sp,a0
+  dc:	bf69                	j	76 <__trapret>
+			dc: R_RISCV_RVC_JUMP	__trapret
+	...
+$ riscv64-unknown-elf-objdump -dr --disassemble=syscall .../syscall.o
+
+/tmp/lab5-stage2.JaTSb3/obj/kern/syscall/syscall.o:     file format elf64-littleriscv
+
+
+Disassembly of section .text.sys_getpid:
+
+Disassembly of section .text.sys_pgdir:
+
+Disassembly of section .text.sys_putc:
+
+Disassembly of section .text.sys_kill:
+
+Disassembly of section .text.sys_yield:
+
+Disassembly of section .text.sys_exec:
+
+Disassembly of section .text.sys_wait:
+
+Disassembly of section .text.sys_fork:
+
+Disassembly of section .text.sys_exit:
+
+Disassembly of section .text.syscall:
+
+0000000000000000 <syscall>:
+   0:	7139                	addi	sp,sp,-64
+   2:	00000797          	auipc	a5,0x0
+			2: R_RISCV_PCREL_HI20	current
+			2: R_RISCV_RELAX	*ABS*
+   6:	0007b783          	ld	a5,0(a5) # 2 <syscall+0x2>
+			6: R_RISCV_PCREL_LO12_I	.L0 
+			6: R_RISCV_RELAX	*ABS*
+   a:	f822                	sd	s0,48(sp)
+   c:	73c0                	ld	s0,160(a5)
+
+000000000000000e <.LVL25>:
+   e:	fc06                	sd	ra,56(sp)
+  10:	477d                	li	a4,31
+  12:	683c                	ld	a5,80(s0)
+
+0000000000000014 <.LVL26>:
+  14:	02f76b63          	bltu	a4,a5,4a <.L14>
+			14: R_RISCV_BRANCH	.L14
+  18:	078e                	slli	a5,a5,0x3
+
+000000000000001a <.LVL27>:
+  1a:	00000717          	auipc	a4,0x0
+			1a: R_RISCV_PCREL_HI20	.LANCHOR0
+			1a: R_RISCV_RELAX	*ABS*
+  1e:	00070713          	mv	a4,a4
+			1e: R_RISCV_PCREL_LO12_I	.L0 
+			1e: R_RISCV_RELAX	*ABS*
+  22:	97ba                	add	a5,a5,a4
+  24:	639c                	ld	a5,0(a5)
+  26:	c395                	beqz	a5,4a <.L14>
+			26: R_RISCV_RVC_BRANCH	.L14
+  28:	6c28                	ld	a0,88(s0)
+  2a:	702c                	ld	a1,96(s0)
+  2c:	7430                	ld	a2,104(s0)
+  2e:	7834                	ld	a3,112(s0)
+  30:	7c38                	ld	a4,120(s0)
+  32:	e42a                	sd	a0,8(sp)
+  34:	e82e                	sd	a1,16(sp)
+  36:	ec32                	sd	a2,24(sp)
+  38:	f036                	sd	a3,32(sp)
+  3a:	f43a                	sd	a4,40(sp)
+  3c:	0028                	addi	a0,sp,8
+  3e:	9782                	jalr	a5
+
+0000000000000040 <.LVL28>:
+  40:	70e2                	ld	ra,56(sp)
+  42:	e828                	sd	a0,80(s0)
+  44:	7442                	ld	s0,48(sp)
+
+0000000000000046 <.LVL29>:
+  46:	6121                	addi	sp,sp,64
+  48:	8082                	ret
+
+000000000000004a <.L14>:
+  4a:	57f5                	li	a5,-3
+  4c:	70e2                	ld	ra,56(sp)
+  4e:	e83c                	sd	a5,80(s0)
+
+0000000000000050 <.LVL31>:
+  50:	7442                	ld	s0,48(sp)
+
+0000000000000052 <.LVL32>:
+  52:	6121                	addi	sp,sp,64
+  54:	8082                	ret
+$ (cd "$work/build" && make -k)
++ cc kern/init/entry.S
++ cc kern/init/init.c
++ cc kern/libs/stdio.c
++ cc kern/libs/readline.c
++ cc kern/debug/panic.c
++ cc kern/debug/kdebug.c
++ cc kern/debug/kmonitor.c
++ cc kern/driver/dtb.c
++ cc kern/driver/clock.c
++ cc kern/driver/console.c
++ cc kern/driver/picirq.c
++ cc kern/driver/intr.c
++ cc kern/trap/trap.c
++ cc kern/trap/trapentry.S
++ cc kern/mm/pmm.c
++ cc kern/mm/vmm.c
++ cc kern/mm/kmalloc.c
+kern/mm/kmalloc.c: In function '__slob_free_pages':
+kern/mm/kmalloc.c:92:22: warning: passing argument 1 of 'kva2page' makes pointer from integer without a cast [-Wint-conversion]
+   92 |  free_pages(kva2page(kva), 1 << order);
+      |                      ^~~
+      |                      |
+      |                      long unsigned int
+In file included from kern/mm/kmalloc.c:7:
+kern/mm/pmm.h:117:16: note: expected 'void *' but argument is of type 'long unsigned int'
+  117 | kva2page(void *kva)
+      |          ~~~~~~^~~
++ cc kern/mm/default_pmm.c
++ cc kern/process/entry.S
++ cc kern/process/switch.S
++ cc kern/process/proc.c
++ cc kern/schedule/sched.c
++ cc kern/syscall/syscall.c
++ cc libs/string.c
++ cc libs/printfmt.c
++ cc libs/hash.c
++ cc libs/rand.c
++ cc user/badarg.c
++ cc user/libs/panic.c
++ cc user/libs/syscall.c
++ cc user/libs/ulib.c
++ cc user/libs/initcode.S
++ cc user/libs/stdio.c
++ cc user/libs/umain.c
++ cc user/forktree.c
++ cc user/faultread.c
++ cc user/divzero.c
++ cc user/exit.c
++ cc user/hello.c
++ cc user/waitkill.c
++ cc user/softint.c
++ cc user/spin.c
++ cc user/yield.c
++ cc user/badsegment.c
++ cc user/testbss.c
+user/testbss.c: In function 'main':
+user/testbss.c:29:13: warning: array subscript 1049600 is above array bounds of 'uint32_t[1048576]' {aka 'unsigned int[1048576]'} [-Warray-bounds]
+   29 |     bigarray[ARRAYSIZE + 1024] = 0;
+      |     ~~~~~~~~^~~~~~~~~~~~~~~~~~
+user/testbss.c:6:10: note: while referencing 'bigarray'
+    6 | uint32_t bigarray[ARRAYSIZE];
+      |          ^~~~~~~~
++ cc user/faultreadkernel.c
++ cc user/forktest.c
++ cc user/pgdir.c
++ ld bin/kernel
+riscv64-unknown-elf-ld: obj/kern/init/init.o: in function `kern_init':
+/tmp/lab5-stage2.JaTSb3/build/kern/init/init.c:29: undefined reference to `proc_init'
+riscv64-unknown-elf-ld: /tmp/lab5-stage2.JaTSb3/build/kern/init/init.c:35: undefined reference to `cpu_idle'
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `exception_handler':
+/tmp/lab5-stage2.JaTSb3/build/kern/trap/trap.c:141: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `trap_dispatch':
+/tmp/lab5-stage2.JaTSb3/build/kern/trap/trap.c:152: undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/schedule/sched.o: in function `schedule':
+/tmp/lab5-stage2.JaTSb3/build/kern/schedule/sched.c:52: undefined reference to `proc_run'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_kill':
+/tmp/lab5-stage2.JaTSb3/build/kern/syscall/syscall.c:77: undefined reference to `do_kill'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_yield':
+/tmp/lab5-stage2.JaTSb3/build/kern/syscall/syscall.c:60: undefined reference to `do_yield'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_exec':
+/tmp/lab5-stage2.JaTSb3/build/kern/syscall/syscall.c:54: undefined reference to `do_execve'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_wait':
+/tmp/lab5-stage2.JaTSb3/build/kern/syscall/syscall.c:49: undefined reference to `do_wait'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_fork':
+/tmp/lab5-stage2.JaTSb3/build/kern/syscall/syscall.c:44: undefined reference to `do_fork'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_exit':
+/tmp/lab5-stage2.JaTSb3/build/kern/syscall/syscall.c:38: undefined reference to `do_exit'
+make: *** [Makefile:172：bin/kernel] 错误 1
+make: 由于错误目标“TARGETS”并未重新制作。
+Full build exit: 2
+$ sha256sum -c "$work/lab4.sha256"
+../lab4-work/kern/trap/trapentry.S: 成功
+../lab4-work/kern/trap/trap.c: 成功
+../lab4-work/kern/mm/pmm.c: 成功
+$ riscv64-unknown-elf-objdump -dr -j .text.trap .../trap.o
+
+/tmp/lab5-stage2.JaTSb3/obj/kern/trap/trap.o:     file format elf64-littleriscv
+
+
+Disassembly of section .text.trap:
+
+0000000000000000 <trap>:
+   0:	1101                	addi	sp,sp,-32
+   2:	e822                	sd	s0,16(sp)
+   4:	00000417          	auipc	s0,0x0
+			4: R_RISCV_PCREL_HI20	current
+			4: R_RISCV_RELAX	*ABS*
+   8:	00040413          	mv	s0,s0
+			8: R_RISCV_PCREL_LO12_I	.L0 
+			8: R_RISCV_RELAX	*ABS*
+   c:	6018                	ld	a4,0(s0)
+   e:	ec06                	sd	ra,24(sp)
+  10:	e426                	sd	s1,8(sp)
+  12:	e04a                	sd	s2,0(sp)
+
+0000000000000014 <.LBB31>:
+  14:	11853683          	ld	a3,280(a0)
+
+0000000000000018 <.LBE31>:
+  18:	c339                	beqz	a4,5e <.L40>
+			18: R_RISCV_RVC_BRANCH	.L40
+
+000000000000001a <.LBB36>:
+  1a:	10053483          	ld	s1,256(a0)
+
+000000000000001e <.LBE37>:
+  1e:	0a073903          	ld	s2,160(a4)
+
+0000000000000022 <.LVL68>:
+  22:	f348                	sd	a0,160(a4)
+
+0000000000000024 <.LBB40>:
+  24:	1004f493          	andi	s1,s1,256
+
+0000000000000028 <.LBB41>:
+  28:	0206c663          	bltz	a3,54 <.L41>
+			28: R_RISCV_BRANCH	.L41
+  2c:	00000097          	auipc	ra,0x0
+			2c: R_RISCV_CALL	exception_handler
+			2c: R_RISCV_RELAX	*ABS*
+  30:	000080e7          	jalr	ra # 2c <.LBB41+0x4>
+
+0000000000000034 <.L28>:
+  34:	601c                	ld	a5,0(s0)
+  36:	0b27b023          	sd	s2,160(a5)
+  3a:	e499                	bnez	s1,48 <.L24>
+			3a: R_RISCV_RVC_BRANCH	.L24
+  3c:	0b07a703          	lw	a4,176(a5)
+  40:	8b05                	andi	a4,a4,1
+  42:	eb39                	bnez	a4,98 <.L42>
+			42: R_RISCV_RVC_BRANCH	.L42
+
+0000000000000044 <.L31>:
+  44:	6f9c                	ld	a5,24(a5)
+  46:	e3a1                	bnez	a5,86 <.L43>
+			46: R_RISCV_RVC_BRANCH	.L43
+
+0000000000000048 <.L24>:
+  48:	60e2                	ld	ra,24(sp)
+  4a:	6442                	ld	s0,16(sp)
+  4c:	64a2                	ld	s1,8(sp)
+
+000000000000004e <.LVL72>:
+  4e:	6902                	ld	s2,0(sp)
+
+0000000000000050 <.LVL73>:
+  50:	6105                	addi	sp,sp,32
+  52:	8082                	ret
+
+0000000000000054 <.L41>:
+  54:	00000097          	auipc	ra,0x0
+			54: R_RISCV_CALL	interrupt_handler
+			54: R_RISCV_RELAX	*ABS*
+  58:	000080e7          	jalr	ra # 54 <.L41>
+
+000000000000005c <.LVL75>:
+  5c:	bfe1                	j	34 <.L28>
+			5c: R_RISCV_RVC_JUMP	.L28
+
+000000000000005e <.L40>:
+  5e:	0006cb63          	bltz	a3,74 <.L44>
+			5e: R_RISCV_BRANCH	.L44
+
+0000000000000062 <.LBE46>:
+  62:	6442                	ld	s0,16(sp)
+  64:	60e2                	ld	ra,24(sp)
+  66:	64a2                	ld	s1,8(sp)
+  68:	6902                	ld	s2,0(sp)
+  6a:	6105                	addi	sp,sp,32
+
+000000000000006c <.LBB47>:
+  6c:	00000317          	auipc	t1,0x0
+			6c: R_RISCV_CALL	exception_handler
+			6c: R_RISCV_RELAX	*ABS*
+  70:	00030067          	jr	t1 # 6c <.LBB47>
+
+0000000000000074 <.L44>:
+  74:	6442                	ld	s0,16(sp)
+  76:	60e2                	ld	ra,24(sp)
+  78:	64a2                	ld	s1,8(sp)
+  7a:	6902                	ld	s2,0(sp)
+  7c:	6105                	addi	sp,sp,32
+
+000000000000007e <.LBB48>:
+  7e:	00000317          	auipc	t1,0x0
+			7e: R_RISCV_CALL	interrupt_handler
+			7e: R_RISCV_RELAX	*ABS*
+  82:	00030067          	jr	t1 # 7e <.LBB48>
+
+0000000000000086 <.L43>:
+  86:	6442                	ld	s0,16(sp)
+  88:	60e2                	ld	ra,24(sp)
+  8a:	64a2                	ld	s1,8(sp)
+
+000000000000008c <.LVL79>:
+  8c:	6902                	ld	s2,0(sp)
+
+000000000000008e <.LVL80>:
+  8e:	6105                	addi	sp,sp,32
+
+0000000000000090 <.LBB50>:
+  90:	00000317          	auipc	t1,0x0
+			90: R_RISCV_CALL	schedule
+			90: R_RISCV_RELAX	*ABS*
+  94:	00030067          	jr	t1 # 90 <.LBB50>
+
+0000000000000098 <.L42>:
+  98:	555d                	li	a0,-9
+  9a:	00000097          	auipc	ra,0x0
+			9a: R_RISCV_CALL	do_exit
+			9a: R_RISCV_RELAX	*ABS*
+  9e:	000080e7          	jalr	ra # 9a <.L42+0x2>
+
+00000000000000a2 <.LVL82>:
+  a2:	601c                	ld	a5,0(s0)
+  a4:	b745                	j	44 <.L31>
+			a4: R_RISCV_RVC_JUMP	.L31
+$ python3 - ... (static source and object checks)
+Trap static checks: SAVE_ALL and shared exit unchanged; all 31 mutable GPR slots match, sp last.
+Trap object checks: frame passed in a0; SPP selects scratch = frame end or 0 while SIE is clear.
+Traceback (most recent call last):
+  File "<stdin>", line 32, in <module>
+AssertionError
+Static check exit: 1
+$ python3 - ... (repeat static checks, search instruction patterns in sequence)
+PASS: SAVE_ALL and shared exit unchanged; 31 matching GPR slots, sp last; frame passed in a0; SPP selects scratch = frame end or 0 while SIE is clear.
+PASS: full-width bound and null guard precede dispatch; five args and result/-E_INVAL in ABI slots; EPC moves once before syscall; fork uses frame sp.
+PASS: timer source rearms, increments ticks, requests scheduling every 10 ticks with a null guard; trap return to U mode checks the request.
+Repeated static check exit: 0
+$ python3 - ... (compare files and report prefixes with the pre-edit snapshot)
+kern/mm/pmm.c
+kern/syscall/syscall.c
+kern/trap/trap.c
+kern/trap/trapentry.S
+report/progress.md
+report/prompt.md
+report/stage2-validation.log
+PASS: exact scope and append-only reports; prior-stage functions unchanged.
+Scope check exit: 0

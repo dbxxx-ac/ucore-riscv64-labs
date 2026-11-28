@@ -48,6 +48,11 @@ struct Page *pgdir_alloc_page(pde_t *pgdir, uintptr_t la, uint32_t perm);
 void unmap_range(pde_t *pgdir, uintptr_t start, uintptr_t end);
 void exit_range(pde_t *pgdir, uintptr_t start, uintptr_t end);
 int copy_range(pde_t *to, pde_t *from, uintptr_t start, uintptr_t end, bool share);
+#ifdef LAB5_COW
+// Copy into an unpublished root; the caller destroys partial results on error.
+int copy_range_cow(pde_t *to, pde_t *from, uintptr_t start, uintptr_t end,
+                   bool writable);
+#endif
 
 void print_pgdir(void);
 

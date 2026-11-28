@@ -12,6 +12,8 @@
 #include <sync.h>
 #include <vmm.h>
 #include <riscv.h>
+#include <proc.h>
+#include <cow_test.h>
 
 // virtual address of physical page array
 struct Page *pages;
@@ -88,6 +90,69 @@ size_t nr_free_pages(void)
 }
 
 //lab2 请补充你在lab2中的代码
+
+static void page_init(void) {
+    extern char end[];
+    uint64_t base = get_memory_base();
+    uint64_t size = get_memory_size();
+    const uint64_t address_max = ~(uint64_t)0;
+
+    if (size == 0 || base > address_max - size) {
+        panic("page_init: invalid DTB memory range");
+    }
+    // The boot mapping and descriptor indices assume this single DRAM base.
+    if (base != DRAM_BASE) {
+        panic("page_init: unsupported DRAM base 0x%016lx", base);
+    }
+    uint64_t detected_end = base + size;
+    cprintf("page_init: detected RAM [0x%016lx, 0x%016lx)\n",
+            base, detected_end);
+    const uintptr_t kernel_begin_pa = KERNBASE - PHYSICAL_MEMORY_OFFSET;
+    const uintptr_t physical_memory_end = KERNTOP - PHYSICAL_MEMORY_OFFSET;
+    uintptr_t managed_end = ROUNDDOWN(
+        detected_end < physical_memory_end ? detected_end : physical_memory_end,
+        PGSIZE);
+    if (managed_end <= kernel_begin_pa) {
+        panic("page_init: RAM does not cover the kernel");
+    }
+
+    va_pa_offset = PHYSICAL_MEMORY_OFFSET;
+    uintptr_t kernel_end = (uintptr_t)end;
+    if (kernel_end < KERNBASE || kernel_end > address_max - (PGSIZE - 1)) {
+        panic("page_init: invalid kernel end address");
+    }
+    uintptr_t descriptors_va = ROUNDUP(kernel_end, PGSIZE);
+    uintptr_t descriptors_pa = PADDR(descriptors_va);
+    npage = managed_end / PGSIZE;
+    size_t count = npage - nbase;
+    if (descriptors_pa >= managed_end ||
+        count > (managed_end - descriptors_pa) / sizeof(struct Page)) {
+        panic("page_init: RAM cannot hold page descriptors");
+    }
+    // The preceding division also bounds the multiplication and addition.
+    uintptr_t descriptors_end = descriptors_pa + count * sizeof(struct Page);
+    if (descriptors_end > address_max - (PGSIZE - 1)) {
+        panic("page_init: page alignment overflow");
+    }
+    uintptr_t free_begin = ROUNDUP(descriptors_end, PGSIZE);
+    if (free_begin >= managed_end) {
+        panic("page_init: no complete free pages");
+    }
+
+    pages = (struct Page *)descriptors_va;
+    for (size_t i = 0; i < count; i++) {
+        memset(&pages[i], 0, sizeof(struct Page));
+        SetPageReserved(&pages[i]);
+    }
+    size_t free_count = (managed_end - free_begin) / PGSIZE;
+    init_memmap(pa2page(free_begin), free_count);
+    cprintf("page_init: managed end 0x%016lx, npage %lu, descriptors %lu\n",
+            managed_end, npage, count);
+    cprintf("page_init: descriptors VA 0x%016lx, PA [0x%016lx, 0x%016lx)\n",
+            descriptors_va, descriptors_pa, descriptors_end);
+    cprintf("page_init: free RAM [0x%016lx, 0x%016lx), %lu pages\n",
+            free_begin, managed_end, free_count);
+}
 
 // boot_map_segment - setup&enable the paging mechanism
 // parameters
@@ -189,6 +254,12 @@ pte_t *get_pte(pde_t *pgdir, uintptr_t la, bool create)
     pde_t *pdep0 = &((pde_t *)KADDR(PDE_ADDR(*pdep1)))[PDX0(la)];
     if (!(*pdep0 & PTE_V))
     {
+#ifdef LAB5_COW_TEST
+        if (create && cow_test_fail_leaf_table(pgdir, la))
+        {
+            return NULL;
+        }
+#endif
         struct Page *page;
         if (!create || (page = alloc_page()) == NULL)
         {
@@ -318,17 +389,145 @@ void exit_range(pde_t *pgdir, uintptr_t start, uintptr_t end)
 }
 
 
-//lab5 function3 YOUR CODE 
+//lab5 function3 2514039 
 
+static int copy_user_range(pde_t *to, pde_t *from, uintptr_t start, uintptr_t end,
+                           bool share, bool cow, bool writable)
+{
+    if (to == from || PGOFF(start) != 0 || PGOFF(end) != 0 ||
+        start < USERBASE || start > end || end > USERTOP)
+    {
+        return -E_INVAL;
+    }
+    while (start < end)
+    {
+        pte_t *ptep = get_pte(from, start, 0);
+        if (ptep == NULL)
+        {
+            // No leaf table in this 2 MiB region; resume at the next one.
+            start = ROUNDDOWN(start, PTSIZE) + PTSIZE;
+            continue;
+        }
+        pte_t pte = *ptep;
+        if (pte & PTE_V)
+        {
+            if (!(pte & PTE_U) || !(pte & (PTE_R | PTE_X)) ||
+                ((pte & PTE_W) && !(pte & PTE_R)))
+            {
+                return -E_INVAL;
+            }
+            struct Page *src = pte2page(pte);
+            struct Page *dst = src;
+            uint32_t perm = pte & (PTE_U | PTE_R | PTE_W | PTE_X | PTE_A | PTE_D);
+            if (cow && (pte & (PTE_W | PTE_COW)))
+            {
+                if (!writable)
+                {
+                    return -E_INVAL;
+                }
+                perm = (perm & ~PTE_W) | PTE_COW;
+            }
+            if (!share)
+            {
+                dst = alloc_page();
+                if (dst == NULL)
+                {
+                    return -E_NO_MEM;
+                }
+                memcpy(page2kva(dst), page2kva(src), PGSIZE);
+            }
+            // Explicit sharing uses the same page and an additional mapping ref.
+            int ret = page_insert(to, dst, start, perm);
+            if (ret != 0)
+            {
+                if (!share)
+                {
+                    free_page(dst);
+                }
+                return ret;
+            }
+            // As with ELF loading, clear the reserved U bit on Sv39 non-leaves.
+            pde_t *root = &to[PDX1(start)];
+            pde_t *middle = KADDR(PDE_ADDR(*root));
+            *root &= ~PTE_U;
+            middle[PDX0(start)] &= ~PTE_U;
+            if (cow && (perm & PTE_COW))
+            {
+                if (pte & PTE_W)
+                {
+                    *ptep = (pte & ~PTE_W) | PTE_COW;
+                    tlb_invalidate(from, start);
+                }
+#if defined(LAB5_COW) && defined(LAB5_COW_DIAG)
+                pte_t child = *get_pte(to, start, 0);
+                cprintf("cow fork pid=%d va=%lx parent=%lx child=%lx refs=%d\n",
+                        current->pid, start, PTE_ADDR(*ptep), PTE_ADDR(child),
+                        page_ref(src));
+#endif
+            }
+        }
+        start += PGSIZE;
+    }
+    return 0;
+}
+
+int copy_range(pde_t *to, pde_t *from, uintptr_t start, uintptr_t end, bool share)
+{
+    return copy_user_range(to, from, start, end, share, 0, 0);
+}
+
+#ifdef LAB5_COW
+int copy_range_cow(pde_t *to, pde_t *from, uintptr_t start, uintptr_t end,
+                   bool writable)
+{
+    return copy_user_range(to, from, start, end, 1, 1, writable);
+}
+#endif
 
 //lab4 请补充你在lab4中的代码
+
+int page_insert(pde_t *pgdir, struct Page *page, uintptr_t la, uint32_t perm)
+{
+    pte_t *ptep = get_pte(pgdir, la, 1);
+    if (ptep == NULL)
+    {
+        // get_pte may retain an intermediate table allocated before failure.
+        return -E_NO_MEM;
+    }
+
+    page_ref_inc(page);
+    if (*ptep & PTE_V)
+    {
+        if (pte2page(*ptep) == page)
+        {
+            // Permission update: cancel the extra reference without freeing page.
+            page_ref_dec(page);
+        }
+        else
+        {
+            page_remove_pte(pgdir, la, ptep);
+        }
+    }
+    *ptep = pte_create(page2ppn(page), perm);
+    tlb_invalidate(pgdir, la);
+    return 0;
+}
+
+void page_remove(pde_t *pgdir, uintptr_t la)
+{
+    pte_t *ptep = get_pte(pgdir, la, 0);
+    if (ptep != NULL)
+    {
+        page_remove_pte(pgdir, la, ptep);
+    }
+}
 
 
 // invalidate a TLB entry, but only if the page tables being
 // edited are the ones currently in use by the processor.
 void tlb_invalidate(pde_t *pgdir, uintptr_t la)
 {
-    asm volatile("sfence.vma %0" : : "r"(la));
+    asm volatile("sfence.vma %0" : : "r"(la) : "memory");
 }
 
 // pgdir_alloc_page - call alloc_page & page_insert functions to
@@ -520,4 +719,64 @@ static int get_pgtable_items(size_t left, size_t right, size_t start,
         return perm;
     }
     return 0;
+}
+
+static void print_sv39_leaves(const pte_t *table, uintptr_t va_base, int shift)
+{
+    for (size_t i = 0; i < NPTEENTRY; i++)
+    {
+        pte_t pte = table[i];
+        if (!(pte & PTE_V))
+        {
+            continue;
+        }
+
+        uintptr_t va = va_base | ((uintptr_t)i << shift);
+        if (shift == PDX1SHIFT && i >= NPDEENTRY / 2)
+        {
+            va |= ~(uintptr_t)0 << (PDX1SHIFT + 9);
+        }
+        uintptr_t pa = PTE_ADDR(pte);
+        if (pte & (PTE_R | PTE_W | PTE_X))
+        {
+            uintptr_t size = (uintptr_t)1 << shift;
+            if (((pte & PTE_W) && !(pte & PTE_R)) || pa % size != 0)
+            {
+                cprintf("  VA %016lx: invalid leaf PTE %016lx\n", va, pte);
+                continue;
+            }
+            cprintf("  VA %016lx -> PA %016lx size %lu %c%c%c%c\n",
+                    va, pa, size, (pte & PTE_U) ? 'u' : '-',
+                    (pte & PTE_R) ? 'r' : '-', (pte & PTE_W) ? 'w' : '-',
+                    (pte & PTE_X) ? 'x' : '-');
+            continue;
+        }
+
+        // Only descend through table pages in the kernel direct map.
+        if (shift == PTXSHIFT || PPN(pa) < nbase || PPN(pa) >= npage)
+        {
+            cprintf("  VA %016lx: cannot follow table PTE %016lx\n", va, pte);
+            continue;
+        }
+        print_sv39_leaves(KADDR(pa), va, shift - (PDX0SHIFT - PTXSHIFT));
+    }
+}
+
+void print_pgdir(void)
+{
+    const pte_t *root = boot_pgdir_va;
+    const char *source = "boot";
+    if (current != NULL && current->mm != NULL && current->mm->pgdir != NULL)
+    {
+        root = current->mm->pgdir;
+        source = "current";
+    }
+    if (root == NULL)
+    {
+        cprintf("Sv39: no page table available\n");
+        return;
+    }
+
+    cprintf("Sv39 %s page table: leaf mappings (VA, PA, size, urwx)\n", source);
+    print_sv39_leaves(root, 0, PDX1SHIFT);
 }

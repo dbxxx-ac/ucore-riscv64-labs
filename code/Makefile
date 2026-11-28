@@ -37,6 +37,7 @@ CFLAGS  := -mcmodel=medany -O2 -std=gnu99 -Wno-unused
 CFLAGS	+= -fno-builtin -Wall -nostdinc $(DEFS)
 CFLAGS	+= -fno-stack-protector -ffunction-sections -fdata-sections
 CFLAGS	+= -g
+CFLAGS += $(if $(filter 1,$(LAB5_GRADE_BUILD)),-DDEBUG_GRADE)
 CTYPE	:= c S
 
 LD      := $(GCCPREFIX)ld
@@ -263,6 +264,7 @@ MAKEOPTS		:= --quiet --no-print-directory
 
 GRADE_TMP	:= /tmp/lab5_grade
 
+grade: export LAB5_GRADE_BUILD := 1
 grade:
 	$(V)$(MAKE) $(MAKEOPTS) clean
 	$(V)$(RM) -rf $(GRADE_TMP)
