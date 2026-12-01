@@ -396,12 +396,6 @@ static struct Page *alloc_image_page(struct mm_struct *mm, uintptr_t va,
 									 uint32_t perm) {
 	struct Page *page = pgdir_alloc_page(mm->pgdir, va, perm);
 	if (page != NULL) {
-		// The generic allocator puts U in table entries. Sv39 reserves it
-		// on non-leaves, so leave it set only on the user leaf.
-		pde_t *root = &mm->pgdir[PDX1(va)];
-		pde_t *middle = KADDR(PDE_ADDR(*root));
-		*root &= ~PTE_U;
-		middle[PDX0(va)] &= ~PTE_U;
 		memset(page2kva(page), 0, PGSIZE);
 	}
 	return page;

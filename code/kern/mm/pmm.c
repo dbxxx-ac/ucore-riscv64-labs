@@ -235,7 +235,7 @@ pte_t *get_pte(pde_t *pgdir, uintptr_t la, bool create) {
 		set_page_ref(page, 1);
 		uintptr_t pa = page2pa(page);
 		memset(KADDR(pa), 0, PGSIZE);
-		*pdep1 = pte_create(page2ppn(page), PTE_U | PTE_V);
+		*pdep1 = ptd_create(page2ppn(page));
 	}
 
 	pde_t *pdep0 = &((pde_t *)KADDR(PDE_ADDR(*pdep1)))[PDX0(la)];
@@ -252,7 +252,7 @@ pte_t *get_pte(pde_t *pgdir, uintptr_t la, bool create) {
 		set_page_ref(page, 1);
 		uintptr_t pa = page2pa(page);
 		memset(KADDR(pa), 0, PGSIZE);
-		*pdep0 = pte_create(page2ppn(page), PTE_U | PTE_V);
+		*pdep0 = ptd_create(page2ppn(page));
 	}
 	return &((pte_t *)KADDR(PDE_ADDR(*pdep0)))[PTX(la)];
 }
@@ -399,11 +399,6 @@ static int copy_user_range(pde_t *to, pde_t *from, uintptr_t start, uintptr_t en
 				}
 				return ret;
 			}
-			// As with ELF loading, clear the reserved U bit on Sv39 non-leaves.
-			pde_t *root = &to[PDX1(start)];
-			pde_t *middle = KADDR(PDE_ADDR(*root));
-			*root &= ~PTE_U;
-			middle[PDX0(start)] &= ~PTE_U;
 			if (cow && (perm & PTE_COW)) {
 				if (pte & PTE_W) {
 					*ptep = (pte & ~PTE_W) | PTE_COW;
@@ -527,7 +522,7 @@ static void check_pgdir(void) {
 	assert((ptep = get_pte(boot_pgdir_va, PGSIZE, 0)) != NULL);
 	assert(*ptep & PTE_U);
 	assert(*ptep & PTE_W);
-	assert(boot_pgdir_va[0] & PTE_U);
+	assert((boot_pgdir_va[0] & PTE_U) == 0);
 	assert(page_ref(p2) == 1);
 
 	assert(page_insert(boot_pgdir_va, p1, PGSIZE, 0) == 0);
