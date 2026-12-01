@@ -18,7 +18,7 @@ void cons_putc(int c) { sbi_console_putchar((unsigned char)c); }
  * or 0 if none waiting.
  * */
 int cons_getc(void) {
-    int c = 0;
-    c = sbi_console_getchar();
-    return c;
+	int c = 0;
+	c = sbi_console_getchar();
+	return c;
 }

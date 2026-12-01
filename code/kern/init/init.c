@@ -16,36 +16,36 @@ void print_kerninfo(void);
  * address of free memory and how many memory that kernel has used.
  * */
 void print_kerninfo(void) {
-    extern char etext[], edata[], end[];
-    cprintf("Special kernel symbols:\n");
-    cprintf("  entry  0x%016lx (virtual)\n", (uintptr_t)kern_init);
-    cprintf("  etext  0x%016lx (virtual)\n", etext);
-    cprintf("  edata  0x%016lx (virtual)\n", edata);
-    cprintf("  end    0x%016lx (virtual)\n", end);
-    cprintf("Kernel executable memory footprint: %dKB\n",
-            (end - (char*)kern_init + 1023) / 1024);
+	extern char etext[], edata[], end[];
+	cprintf("Special kernel symbols:\n");
+	cprintf("  entry  0x%016lx (virtual)\n", (uintptr_t)kern_init);
+	cprintf("  etext  0x%016lx (virtual)\n", etext);
+	cprintf("  edata  0x%016lx (virtual)\n", edata);
+	cprintf("  end    0x%016lx (virtual)\n", end);
+	cprintf("Kernel executable memory footprint: %dKB\n",
+			(end - (char*)kern_init + 1023) / 1024);
 }
 
 int kern_init(void) {
-    extern char edata[], end[];
-    memset(edata, 0, end - edata);
-    dtb_init();
-    cons_init();  // init the console
-    const char *message = "(THU.CST) os is loading ...\0";
-    //cprintf("%s\n\n", message);
-    cputs(message);
+	extern char edata[], end[];
+	memset(edata, 0, end - edata);
+	dtb_init();
+	cons_init();  // init the console
+	const char *message = "(THU.CST) os is loading ...\0";
+	//cprintf("%s\n\n", message);
+	cputs(message);
 
-    print_kerninfo();
+	print_kerninfo();
 
-    // grade_backtrace();
-    pmm_init();  // init physical memory management
+	// grade_backtrace();
+	pmm_init();  // init physical memory management
 #ifdef LAB2_BUDDY_CHALLENGE
-    slub_init(); // initialize object allocation after Buddy and its checks
-    slub_check();
+	slub_init(); // initialize object allocation after Buddy and its checks
+	slub_check();
 #endif
 
-    /* do nothing */
-    while (1)
-        ;
+	/* do nothing */
+	while (1)
+		;
 }
 
