@@ -7,30 +7,28 @@
 #include <memlayout.h>
 
 // process's state in his life cycle
-enum proc_state
-{
-    PROC_UNINIT = 0, // uninitialized
-    PROC_SLEEPING,   // sleeping
-    PROC_RUNNABLE,   // runnable(maybe running)
-    PROC_ZOMBIE,     // almost dead, and wait parent proc to reclaim his resource
+enum proc_state {
+	PROC_UNINIT = 0, // uninitialized
+	PROC_SLEEPING,   // sleeping
+	PROC_RUNNABLE,   // runnable(maybe running)
+	PROC_ZOMBIE,     // almost dead, and wait parent proc to reclaim his resource
 };
 
-struct context
-{
-    uintptr_t ra;
-    uintptr_t sp;
-    uintptr_t s0;
-    uintptr_t s1;
-    uintptr_t s2;
-    uintptr_t s3;
-    uintptr_t s4;
-    uintptr_t s5;
-    uintptr_t s6;
-    uintptr_t s7;
-    uintptr_t s8;
-    uintptr_t s9;
-    uintptr_t s10;
-    uintptr_t s11;
+struct context {
+	uintptr_t ra;
+	uintptr_t sp;
+	uintptr_t s0;
+	uintptr_t s1;
+	uintptr_t s2;
+	uintptr_t s3;
+	uintptr_t s4;
+	uintptr_t s5;
+	uintptr_t s6;
+	uintptr_t s7;
+	uintptr_t s8;
+	uintptr_t s9;
+	uintptr_t s10;
+	uintptr_t s11;
 };
 
 #define PROC_NAME_LEN 15
@@ -39,26 +37,25 @@ struct context
 
 extern list_entry_t proc_list;
 
-struct proc_struct
-{
-    enum proc_state state;        // Process state
-    int pid;                      // Process ID
-    int runs;                     // the running times of Proces
-    uintptr_t kstack;             // Process kernel stack
-    volatile bool need_resched;   // bool value: need to be rescheduled to release CPU?
-    struct proc_struct *parent;   // the parent process
-    struct mm_struct *mm;         // Process's memory management field
-    struct context context;       // Switch here to run process
-    struct trapframe *tf;         // Trap frame for current interrupt
-    uintptr_t pgdir;              // the base addr of Page Directroy Table(PDT)
-    uint32_t flags;               // Process flag
-    char name[PROC_NAME_LEN + 1]; // Process name
-    list_entry_t list_link;       // Process link list
-    list_entry_t hash_link;       // Process hash list
+struct proc_struct {
+	enum proc_state state;        // Process state
+	int pid;                      // Process ID
+	int runs;                     // the running times of Proces
+	uintptr_t kstack;             // Process kernel stack
+	volatile bool need_resched;   // bool value: need to be rescheduled to release CPU?
+	struct proc_struct *parent;   // the parent process
+	struct mm_struct *mm;         // Process's memory management field
+	struct context context;       // Switch here to run process
+	struct trapframe *tf;         // Trap frame for current interrupt
+	uintptr_t pgdir;              // the base addr of Page Directroy Table(PDT)
+	uint32_t flags;               // Process flag
+	char name[PROC_NAME_LEN + 1]; // Process name
+	list_entry_t list_link;       // Process link list
+	list_entry_t hash_link;       // Process hash list
 };
 
 #define le2proc(le, member) \
-    to_struct((le), struct proc_struct, member)
+	to_struct((le), struct proc_struct, member)
 
 extern struct proc_struct *idleproc, *initproc, *current;
 
