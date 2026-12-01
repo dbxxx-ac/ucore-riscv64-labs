@@ -27,7 +27,7 @@ endif
 HOSTCC		:= gcc
 HOSTCFLAGS	:= -Wall -O2
 
-GDB		:= $(GCCPREFIX)gdb
+GDB		:= $(or $(shell command -v $(GCCPREFIX)gdb || command -v gdb-multiarch),$(GCCPREFIX)gdb)
 
 CC		:= $(GCCPREFIX)gcc
 CFLAGS  := -mcmodel=medany -O2 -std=gnu99 -Wno-unused
@@ -166,28 +166,20 @@ TARGETS: $(TARGETS)
 
 .DEFAULT_GOAL := TARGETS
 
-.PHONY: qemu spike
+.PHONY: qemu debug gdb spike
+QEMU_BOOT = -machine virt -nographic -bios default -kernel $(UCOREIMG)
+
 qemu: $(UCOREIMG) $(SWAPIMG) $(SFSIMG)
-#	$(V)$(QEMU) -kernel $(UCOREIMG) -nographic
-	$(V)$(QEMU) \
-		-machine virt \
-		-nographic \
-		-bios default \
-		-device loader,file=$(UCOREIMG),addr=0x80200000
+	$(V)$(QEMU) $(QEMU_BOOT)
 
 debug: $(UCOREIMG) $(SWAPIMG) $(SFSIMG)
-	$(V)$(QEMU) \
-		-machine virt \
-		-nographic \
-		-bios default \
-		-device loader,file=$(UCOREIMG),addr=0x80200000\
-		-s -S
+	$(V)$(QEMU) $(QEMU_BOOT) -gdb tcp:127.0.0.1:1234 -S
 
 gdb:
-	riscv64-unknown-elf-gdb \
-	-ex 'file bin/kernel' \
-	-ex 'set arch riscv:rv64' \
-	-ex 'target remote localhost:1234'
+	$(GDB) \
+		-ex 'file bin/kernel' \
+		-ex 'set arch riscv:rv64' \
+		-ex 'target remote 127.0.0.1:1234'
 
 spike: $(UCOREIMG) $(SWAPIMG) $(SFSIMG)
 	$(V)$(SPIKE) $(UCOREIMG)
