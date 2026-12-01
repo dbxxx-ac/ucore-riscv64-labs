@@ -6,46 +6,45 @@ ENTRY(kern_entry)
 
 BASE_ADDRESS = 0x80200000;
 
-SECTIONS
-{
-    /* Load the kernel at this address: "." means the current address */
-    . = BASE_ADDRESS;
+SECTIONS {
+	/* Load the kernel at this address: "." means the current address */
+	. = BASE_ADDRESS;
 
-    .text : {
-        *(.text.kern_entry .text .stub .text.* .gnu.linkonce.t.*)
-    }
+	.text : {
+		*(.text.kern_entry .text .stub .text.* .gnu.linkonce.t.*)
+	}
 
-    PROVIDE(etext = .); /* Define the 'etext' symbol to this value */
+	PROVIDE(etext = .); /* Define the 'etext' symbol to this value */
 
-    .rodata : {
-        *(.rodata .rodata.* .gnu.linkonce.r.*)
-    }
+	.rodata : {
+		*(.rodata .rodata.* .gnu.linkonce.r.*)
+	}
 
-    /* Adjust the address for the data segment to the next page */
-    . = ALIGN(0x1000);
+	/* Adjust the address for the data segment to the next page */
+	. = ALIGN(0x1000);
 
-    /* The data segment */
-    .data : {
-        *(.data)
-        *(.data.*)
-    }
+	/* The data segment */
+	.data : {
+		*(.data)
+		*(.data.*)
+	}
 
-    .sdata : {
-        *(.sdata)
-        *(.sdata.*)
-    }
+	.sdata : {
+		*(.sdata)
+		*(.sdata.*)
+	}
 
-    PROVIDE(edata = .);
+	PROVIDE(edata = .);
 
-    .bss : {
-        *(.bss)
-        *(.bss.*)
-        *(.sbss*)
-    }
+	.bss : {
+		*(.bss)
+		*(.bss.*)
+		*(.sbss*)
+	}
 
-    PROVIDE(end = .);
+	PROVIDE(end = .);
 
-    /DISCARD/ : {
-        *(.eh_frame .note.GNU-stack)
-    }
+	/DISCARD/ : {
+		*(.eh_frame .note.GNU-stack)
+	}
 }

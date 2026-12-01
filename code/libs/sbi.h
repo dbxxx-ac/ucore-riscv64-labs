@@ -2,9 +2,9 @@
 #define _ASM_RISCV_SBI_H
 
 typedef struct {
-  unsigned long base;
-  unsigned long size;
-  unsigned long node_id;
+	unsigned long base;
+	unsigned long size;
+	unsigned long node_id;
 } memory_block_info;
 
 unsigned long sbi_query_memory(unsigned long id, memory_block_info *p);
