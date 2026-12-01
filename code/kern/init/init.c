@@ -16,37 +16,35 @@
 int kern_init(void) __attribute__((noreturn));
 void grade_backtrace(void);
 
-int kern_init(void)
-{
-    extern char edata[], end[];
-    memset(edata, 0, end - edata);
-    dtb_init();
-    cons_init(); // init the console
+int kern_init(void) {
+	extern char edata[], end[];
+	memset(edata, 0, end - edata);
+	dtb_init();
+	cons_init(); // init the console
 
-    const char *message = "(THU.CST) os is loading ...";
-    cprintf("%s\n\n", message);
+	const char *message = "(THU.CST) os is loading ...";
+	cprintf("%s\n\n", message);
 
-    print_kerninfo();
+	print_kerninfo();
 
-    // grade_backtrace();
+	// grade_backtrace();
 
-    pmm_init(); // init physical memory management
+	pmm_init(); // init physical memory management
 
-    pic_init(); // init interrupt controller
-    idt_init(); // init interrupt descriptor table
+	pic_init(); // init interrupt controller
+	idt_init(); // init interrupt descriptor table
 
-    vmm_init();  // init virtual memory management
-    proc_init(); // init process table
+	vmm_init();  // init virtual memory management
+	proc_init(); // init process table
 
-    clock_init();  // init clock interrupt
-    intr_enable(); // enable irq interrupt
+	clock_init();  // init clock interrupt
+	intr_enable(); // enable irq interrupt
 
-    cpu_idle(); // run idle process
+	cpu_idle(); // run idle process
 }
 
 static void
-lab1_print_cur_status(void)
-{
-    static int round = 0;
-    round++;
+lab1_print_cur_status(void) {
+	static int round = 0;
+	round++;
 }
