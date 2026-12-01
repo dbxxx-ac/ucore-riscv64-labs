@@ -25,17 +25,18 @@ kern_entry:
 	li      t1, 8 << 60
 	# 将刚才计算出的预设三级页表物理页号附加到 satp 中
 	or      t0, t0, t1
-	# 将算出的 t0(即新的MODE|页表基址物理页号) 覆盖到 satp 中
-	csrw    satp, t0
-	# 使用 sfence.vma 指令刷新 TLB
-	sfence.vma
-	# 从此，我们给内核搭建出了一个完美的虚拟内存空间！
-	#nop # 可能映射的位置有些bug。。插入一个nop
-    
-	# 我们在虚拟内存空间中：随意将 sp 设置为虚拟地址！
-	lui sp, %hi(bootstacktop)
+	# 切换页表时仍在低地址执行，先准备高地址的跳转目标。
+	lui t2, %hi(.Lhigh_entry)
+	addi t2, t2, %lo(.Lhigh_entry)
+	csrw satp, t0
+	jr t2
 
-	# 我们在虚拟内存空间中：随意跳转到虚拟地址！
+.Lhigh_entry:
+	# 到达高地址后撤销临时低地址映射，并刷新 TLB。
+	la t0, .Lidentity_pte
+	sd zero, 0(t0)
+	sfence.vma
+
 	# 1. 使用临时寄存器 t1 计算栈顶的精确地址
 	lui t1, %hi(bootstacktop)
 	addi t1, t1, %lo(bootstacktop)
@@ -61,10 +62,12 @@ bootstacktop:
 	.global boot_page_table_sv39
 # 分配 4KiB 内存给预设的三级页表
 boot_page_table_sv39:
-	# 0xffffffff_c0000000 map to 0x80000000 (1G)
-	# 前 511 个页表项均设置为 0 ，因此 V=0 ，意味着是空的(unmapped)
-	.zero 8 * 511
-	# 设置最后一个页表项，PPN=0x80000，标志位 VRWXAD 均为 1
+	# 临时恒等映射 0x80000000 所在的 1 GiB，使用根页表第 2 项。
+	.zero 8 * 2
+.Lidentity_pte:
+	.quad (0x80000 << 10) | 0xcf # VRWXAD
+	# 高地址 0xffffffffc0000000 映射到同一物理空间，使用第 511 项。
+	.zero 8 * (511 - 3)
 	.quad (0x80000 << 10) | 0xcf # VRWXAD
 
 	.global boot_hartid
