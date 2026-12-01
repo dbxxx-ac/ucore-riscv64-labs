@@ -5,35 +5,35 @@ OUTPUT_ARCH(riscv)
 ENTRY(_start)
 
 SECTIONS {
-    /* Load programs at this address: "." means the current address */
-    . = 0x800020;
+	/* Load programs at this address: "." means the current address */
+	. = 0x800020;
 
-    .text : {
-        *(.text .stub .text.* .gnu.linkonce.t.*)
-    }
+	.text : {
+		*(.text .stub .text.* .gnu.linkonce.t.*)
+	}
 
-    PROVIDE(etext = .); /* Define the 'etext' symbol to this value */
+	PROVIDE(etext = .); /* Define the 'etext' symbol to this value */
 
-    .rodata : {
-        *(.rodata .rodata.* .gnu.linkonce.r.*)
-    }
+	.rodata : {
+		*(.rodata .rodata.* .gnu.linkonce.r.*)
+	}
 
-    /* Adjust the address for the data segment to the next page */
-    . = ALIGN(0x1000);
+	/* Adjust the address for the data segment to the next page */
+	. = ALIGN(0x1000);
 
-    .data : {
-        *(.data)
-    }
+	.data : {
+		*(.data)
+	}
 
-    PROVIDE(edata = .);
+	PROVIDE(edata = .);
 
-    .bss : {
-        *(.bss)
-    }
+	.bss : {
+		*(.bss)
+	}
 
-    PROVIDE(end = .);
+	PROVIDE(end = .);
 
-    /DISCARD/ : {
-        *(.eh_frame .note.GNU-stack .comment)
-    }
+	/DISCARD/ : {
+		*(.eh_frame .note.GNU-stack .comment)
+	}
 }

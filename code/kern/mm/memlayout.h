@@ -70,10 +70,10 @@
 #define USTAB USERBASE   // the location of the user STABS data structure
 
 #define USER_ACCESS(start, end) \
-    (USERBASE <= (start) && (start) < (end) && (end) <= USERTOP)
+	(USERBASE <= (start) && (start) < (end) && (end) <= USERTOP)
 
 #define KERN_ACCESS(start, end) \
-    (KERNBASE <= (start) && (start) < (end) && (end) <= KERNTOP)
+	(KERNBASE <= (start) && (start) < (end) && (end) <= KERNTOP)
 
 #ifndef __ASSEMBLER__
 
@@ -90,14 +90,13 @@ typedef pte_t swap_entry_t; // the pte can also be a swap entry
  * physical page. In kern/mm/pmm.h, you can find lots of useful functions
  * that convert Page to other data types, such as physical address.
  * */
-struct Page
-{
-    int ref;                    // page frame's reference counter
-    uint64_t flags;             // array of flags that describe the status of the page frame
-    unsigned int property;      // the num of free block, used in first fit pm manager
-    list_entry_t page_link;     // free list link
-    list_entry_t pra_page_link; // used for pra (page replace algorithm)
-    uintptr_t pra_vaddr;        // used for pra (page replace algorithm)
+struct Page {
+	int ref;                    // page frame's reference counter
+	uint64_t flags;             // array of flags that describe the status of the page frame
+	unsigned int property;      // the num of free block, used in first fit pm manager
+	list_entry_t page_link;     // free list link
+	list_entry_t pra_page_link; // used for pra (page replace algorithm)
+	uintptr_t pra_vaddr;        // used for pra (page replace algorithm)
 };
 
 /* Flags describing the status of a page frame */
@@ -113,13 +112,12 @@ struct Page
 
 // convert list entry to page
 #define le2page(le, member) \
-    to_struct((le), struct Page, member)
+	to_struct((le), struct Page, member)
 
 /* free_area_t - maintains a doubly linked list to record free (unused) pages */
-typedef struct
-{
-    list_entry_t free_list; // the list header
-    unsigned int nr_free;   // # of free pages in this free list
+typedef struct {
+	list_entry_t free_list; // the list header
+	unsigned int nr_free;   // # of free pages in this free list
 } free_area_t;
 
 #endif /* !__ASSEMBLER__ */

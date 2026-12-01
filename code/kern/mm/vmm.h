@@ -11,17 +11,16 @@ struct mm_struct;
 
 // the virtual continuous memory area(vma), [vm_start, vm_end),
 // addr belong to a vma means  vma.vm_start<= addr <vma.vm_end
-struct vma_struct
-{
-    struct mm_struct *vm_mm; // the set of vma using the same PDT
-    uintptr_t vm_start;      // start addr of vma
-    uintptr_t vm_end;        // end addr of vma, not include the vm_end itself
-    uint32_t vm_flags;       // flags of vma
-    list_entry_t list_link;  // linear list link which sorted by start addr of vma
+struct vma_struct {
+	struct mm_struct *vm_mm; // the set of vma using the same PDT
+	uintptr_t vm_start;      // start addr of vma
+	uintptr_t vm_end;        // end addr of vma, not include the vm_end itself
+	uint32_t vm_flags;       // flags of vma
+	list_entry_t list_link;  // linear list link which sorted by start addr of vma
 };
 
 #define le2vma(le, member) \
-    to_struct((le), struct vma_struct, member)
+	to_struct((le), struct vma_struct, member)
 
 #define VM_READ 0x00000001
 #define VM_WRITE 0x00000002
@@ -29,15 +28,14 @@ struct vma_struct
 #define VM_STACK 0x00000008
 
 // the control struct for a set of vma using the same PDT
-struct mm_struct
-{
-    list_entry_t mmap_list;        // linear list link which sorted by start addr of vma
-    struct vma_struct *mmap_cache; // current accessed vma, used for speed purpose
-    pde_t *pgdir;                  // the PDT of these vma
-    int map_count;                 // the count of these vma
-    void *sm_priv;                 // the private data for swap manager
-    int mm_count;                  // the number ofprocess which shared the mm
-    lock_t mm_lock;                // mutex for using dup_mmap fun to duplicat the mm
+struct mm_struct {
+	list_entry_t mmap_list;        // linear list link which sorted by start addr of vma
+	struct vma_struct *mmap_cache; // current accessed vma, used for speed purpose
+	pde_t *pgdir;                  // the PDT of these vma
+	int map_count;                 // the count of these vma
+	void *sm_priv;                 // the private data for swap manager
+	int mm_count;                  // the number ofprocess which shared the mm
+	lock_t mm_lock;                // mutex for using dup_mmap fun to duplicat the mm
 };
 
 struct vma_struct *find_vma(struct mm_struct *mm, uintptr_t addr);
@@ -49,7 +47,7 @@ void mm_destroy(struct mm_struct *mm);
 
 void vmm_init(void);
 int mm_map(struct mm_struct *mm, uintptr_t addr, size_t len, uint32_t vm_flags,
-           struct vma_struct **vma_store);
+		   struct vma_struct **vma_store);
 int mm_unmap(struct mm_struct *mm, uintptr_t addr, size_t len);
 int dup_mmap(struct mm_struct *to, struct mm_struct *from);
 void exit_mmap(struct mm_struct *mm);
@@ -71,47 +69,39 @@ int user_write_prepare(struct mm_struct *mm, uintptr_t addr, size_t len);
 #endif
 
 static inline int
-mm_count(struct mm_struct *mm)
-{
-    return mm->mm_count;
+mm_count(struct mm_struct *mm) {
+	return mm->mm_count;
 }
 
 static inline void
-set_mm_count(struct mm_struct *mm, int val)
-{
-    mm->mm_count = val;
+set_mm_count(struct mm_struct *mm, int val) {
+	mm->mm_count = val;
 }
 
 static inline int
-mm_count_inc(struct mm_struct *mm)
-{
-    mm->mm_count += 1;
-    return mm->mm_count;
+mm_count_inc(struct mm_struct *mm) {
+	mm->mm_count += 1;
+	return mm->mm_count;
 }
 
 static inline int
-mm_count_dec(struct mm_struct *mm)
-{
-    mm->mm_count -= 1;
-    return mm->mm_count;
+mm_count_dec(struct mm_struct *mm) {
+	mm->mm_count -= 1;
+	return mm->mm_count;
 }
 
 static inline void
-lock_mm(struct mm_struct *mm)
-{
-    if (mm != NULL)
-    {
-        lock(&(mm->mm_lock));
-    }
+lock_mm(struct mm_struct *mm) {
+	if (mm != NULL) {
+		lock(&(mm->mm_lock));
+	}
 }
 
 static inline void
-unlock_mm(struct mm_struct *mm)
-{
-    if (mm != NULL)
-    {
-        unlock(&(mm->mm_lock));
-    }
+unlock_mm(struct mm_struct *mm) {
+	if (mm != NULL) {
+		unlock(&(mm->mm_lock));
+	}
 }
 
 #endif /* !__KERN_MM_VMM_H__ */

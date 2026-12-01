@@ -6,7 +6,7 @@
 int
 main(void) {
 	// There is no such thing as TSS in RISC-V
-    // asm volatile("movw $0x28,%ax; movw %ax,%ds");
-    panic("FAIL: T.T\n");
+	// asm volatile("movw $0x28,%ax; movw %ax,%ds");
+	panic("FAIL: T.T\n");
 }
 
