@@ -179,9 +179,9 @@ debug: $(UCOREIMG) $(SWAPIMG) $(SFSIMG)
 
 gdb:
 	riscv64-unknown-elf-gdb \
-    -ex 'file bin/kernel' \
-    -ex 'set arch riscv:rv64' \
-    -ex 'target remote localhost:1234'
+	-ex 'file bin/kernel' \
+	-ex 'set arch riscv:rv64' \
+	-ex 'target remote localhost:1234'
 
 test: $(UCOREIMG) $(SWAPIMG) $(SFSIMG)
 	$(V)$(QEMU) \
