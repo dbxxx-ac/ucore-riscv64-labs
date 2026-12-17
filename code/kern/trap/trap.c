@@ -22,10 +22,6 @@
 static void print_ticks()
 {
     cprintf("%d ticks\n", TICK_NUM);
-#ifdef DEBUG_GRADE
-    cprintf("End of Test.\n");
-    panic("EOT: kernel seems ok.");
-#endif
 }
 
 /* idt_init - initialize IDT to each of the entry points in kern/trap/vectors.S */
@@ -95,12 +91,53 @@ void print_regs(struct pushregs *gpr)
 
 extern struct mm_struct *check_mm_struct;
 
-//lab6 function1-2 YOUR CODE update interrupt_handler
+//lab6 function1-2 2513960 update interrupt_handler
+
+static void interrupt_handler(struct trapframe *tf)
+{
+    uintptr_t cause = tf->cause & ~((uintptr_t)1 << (__riscv_xlen - 1));
+    if (cause != IRQ_S_TIMER)
+    {
+        print_trapframe(tf);
+        panic("unhandled interrupt %lu", cause);
+    }
+
+    clock_set_next_event();
+    size_t elapsed = ++ticks;
+    if (current != NULL)
+    {
+        sched_class_proc_tick(current);
+    }
+    if (elapsed % TICK_NUM == 0)
+    {
+        print_ticks();
+    }
+}
 
 void kernel_execve_ret(struct trapframe *tf, uintptr_t kstacktop);
 
 
 //lab5 请补充你在lab5中的代码
+
+void exception_handler(struct trapframe *tf)
+{
+    if (trap_in_kernel(tf) || current == NULL)
+    {
+        print_trapframe(tf);
+        panic("unhandled exception in kernel context");
+    }
+    if (tf->cause == CAUSE_USER_ECALL)
+    {
+        tf->epc += 4;
+        syscall();
+        return;
+    }
+
+    cprintf("unhandled user exception in pid %d\n", current->pid);
+    print_trapframe(tf);
+    do_exit(-E_KILLED);
+    panic("do_exit returned after a user exception");
+}
 
 
 static inline void trap_dispatch(struct trapframe *tf)

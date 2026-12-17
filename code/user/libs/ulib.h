@@ -25,6 +25,9 @@ void __noreturn __panic(const char *file, int line, const char *fmt, ...);
 
 void __noreturn exit(int error_code);
 int fork(void);
+#ifdef LAB6_SCHED_SJF
+int fork_with_burst(uint64_t hint);
+#endif
 int wait(void);
 int waitpid(int pid, int *store);
 void yield(void);

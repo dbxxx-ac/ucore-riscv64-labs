@@ -3,6 +3,9 @@
 
 int sys_exit(int64_t error_code);
 int sys_fork(void);
+#ifdef LAB6_SCHED_SJF
+int sys_fork_with_burst(uint64_t hint);
+#endif
 int sys_wait(int64_t pid, int *store);
 int sys_yield(void);
 int sys_kill(int64_t pid);

@@ -204,6 +204,30 @@ out:
 
 //lab5  请补充你在lab5中的代码
 
+int dup_mmap(struct mm_struct *to, struct mm_struct *from)
+{
+    int ret = 0;
+    lock_mm(from);
+    list_entry_t *head = &from->mmap_list;
+    for (list_entry_t *le = list_next(head); le != head; le = list_next(le))
+    {
+        struct vma_struct *vma = le2vma(le, list_link);
+        ret = mm_map(to, vma->vm_start, vma->vm_end - vma->vm_start,
+                     vma->vm_flags, NULL);
+        if (ret == 0)
+        {
+            ret = copy_range(to->pgdir, from->pgdir, vma->vm_start,
+                             vma->vm_end, 0);
+        }
+        if (ret != 0)
+        {
+            break;
+        }
+    }
+    unlock_mm(from);
+    return ret;
+}
+
 void exit_mmap(struct mm_struct *mm)
 {
     assert(mm != NULL && mm_count(mm) == 0);

@@ -1,0 +1,114 @@
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205b0e (virtual)
+  edata  0xc02db5d8 (virtual)
+  end    0xc02dfac8 (virtual)
+Kernel executable memory footprint: 895KB
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02e0000, PA [0x00000000802e0000, 0x00000000804e0000)
+page_init: free RAM [0x00000000804e0000, 0x0000000088000000), 31520 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+sched class: SJF_scheduler
+++ setup timer interrupts
+kernel_execve: pid = 2, name = "abc".
+batch rounds
+ready A pid=3 hint=200000000 ms=10
+ready B pid=4 hint=30000000 ms=20
+ready C pid=5 hint=10000000 ms=20
+start C pid=5 ms=20
+finish C ms=60 work_ms=40 checksum=818035329
+start B pid=4 ms=70
+finish B ms=170 work_ms=100 checksum=2630463361
+start A pid=3 ms=170
+finish A ms=840 work_ms=660 checksum=2901053953
+ABC reaped
+batch equal
+ready A pid=6 hint=100 ms=850
+ready B pid=7 hint=100 ms=850
+ready C pid=8 hint=100 ms=860
+start A pid=6 ms=860
+100 ticks
+finish A ms=1500 work_ms=640 checksum=2901053953
+start B pid=7 ms=1500
+finish B ms=1600 work_ms=100 checksum=2630463361
+start C pid=8 ms=1600
+finish C ms=1630 work_ms=30 checksum=818035329
+ABC reaped
+batch plain
+ready A pid=9 hint=0 ms=1640
+ready B pid=10 hint=0 ms=1650
+ready C pid=11 hint=0 ms=1650
+start A pid=9 ms=1650
+100 ticks
+finish A ms=2280 work_ms=630 checksum=2901053953
+start B pid=10 ms=2280
+finish B ms=2380 work_ms=100 checksum=2630463361
+start C pid=11 ms=2380
+finish C ms=2410 work_ms=30 checksum=818035329
+ABC reaped
+batch mixed
+ready A pid=12 hint=0 ms=2430
+ready B pid=13 hint=30000000 ms=2430
+ready C pid=14 hint=0 ms=2440
+start B pid=13 ms=2440
+finish B ms=2540 work_ms=100 checksum=2630463361
+start A pid=12 ms=2540
+100 ticks
+finish A ms=3180 work_ms=640 checksum=2901053953
+start C pid=14 ms=3190
+finish C ms=3220 work_ms=30 checksum=818035329
+ABC reaped
+invalid hints rejected, no child
+all user-mode processes have quit.
+init resources: live bytes 704 -> 704, pool pages 2 -> 2, free pages 31516 -> 31516
+init check memory pass.
+100 ticks
+100 ticks
+100 ticks
+100 ticks
+100 ticks
+100 ticks
+100 ticks
+100 ticks
+100 ticks
+100 ticks
+qemu-system-riscv64: terminating on signal 15 from pid 4 (timeout)

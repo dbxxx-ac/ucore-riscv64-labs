@@ -1,0 +1,198 @@
+--- a/kern/schedule/default_sched.h
++++ b/kern/schedule/default_sched.h
+@@ -6,6 +6,9 @@
+ extern struct sched_class default_sched_class;
+ extern struct sched_class stride_sched_class;
+ extern struct sched_class fifo_sched_class;
++#ifdef LAB6_SCHED_SJF
++extern struct sched_class sjf_sched_class;
++#endif
+ 
+ #endif /* !__KERN_SCHEDULE_SCHED_RR_H__ */
+ 
+--- a/kern/schedule/sched.c
++++ b/kern/schedule/sched.c
+@@ -52,7 +52,11 @@
+ {
+     list_init(&timer_list);
+ 
+-#ifdef LAB6_SCHED_FIFO
++#if defined(LAB6_SCHED_SJF) && defined(LAB6_SCHED_FIFO)
++#error "Select only one scheduler"
++#elif defined(LAB6_SCHED_SJF)
++    sched_class = &sjf_sched_class;
++#elif defined(LAB6_SCHED_FIFO)
+     sched_class = &fifo_sched_class;
+ #else
+     sched_class = &default_sched_class;
+--- a/kern/schedule/default_sched_fifo.c
++++ b/kern/schedule/default_sched_fifo.c
+@@ -47,3 +47,30 @@
+     .pick_next = fifo_pick_next,
+     .proc_tick = fifo_proc_tick,
+ };
++
++#ifdef LAB6_SCHED_SJF
++static struct proc_struct *sjf_pick_next(struct run_queue *rq)
++{
++    struct proc_struct *best = NULL;
++    list_entry_t *head = &rq->run_list;
++    for (list_entry_t *link = list_next(head); link != head; link = list_next(link))
++    {
++        struct proc_struct *candidate = le2proc(link, run_link);
++        if (best == NULL || (candidate->sjf_burst != 0 &&
++            (best->sjf_burst == 0 || candidate->sjf_burst < best->sjf_burst)))
++        {
++            best = candidate;
++        }
++    }
++    return best;
++}
++
++struct sched_class sjf_sched_class = {
++    .name = "SJF_scheduler",
++    .init = fifo_init,
++    .enqueue = fifo_enqueue,
++    .dequeue = fifo_dequeue,
++    .pick_next = sjf_pick_next,
++    .proc_tick = fifo_proc_tick,
++};
++#endif
+--- a/kern/process/proc.h
++++ b/kern/process/proc.h
+@@ -65,6 +65,9 @@
+     skew_heap_entry_t lab6_run_pool;        // For lab6 only: the entry in the run pool
+     uint32_t lab6_stride;                   // For lab6 only: the current stride of the process
+     uint32_t lab6_priority;                 // For lab6 only: the priority of process, set by lab6_set_priority(uint32_t)
++#ifdef LAB6_SCHED_SJF
++    uint32_t sjf_burst;
++#endif
+ };
+ 
+ #define PF_EXITING 0x00000001 // getting shutdown
+@@ -90,6 +93,9 @@
+ 
+ struct proc_struct *find_proc(int pid);
+ int do_fork(uint32_t clone_flags, uintptr_t stack, struct trapframe *tf);
++#ifdef LAB6_SCHED_SJF
++int do_fork_with_burst(struct trapframe *tf, uint64_t hint);
++#endif
+ int do_exit(int error_code);
+ int do_yield(void);
+ int do_execve(const char *name, size_t len, unsigned char *binary, size_t size);
+--- a/kern/process/proc.c
++++ b/kern/process/proc.c
+@@ -402,7 +402,8 @@
+     return 0;
+ }
+ 
+-int do_fork(uint32_t clone_flags, uintptr_t stack, struct trapframe *tf)
++static int fork_common(uint32_t clone_flags, uintptr_t stack, struct trapframe *tf,
++                       uint32_t burst)
+ {
+     if (nr_process >= MAX_PROCESS)
+     {
+@@ -414,6 +415,9 @@
+         return -E_NO_MEM;
+     }
+     proc->parent = current;
++#ifdef LAB6_SCHED_SJF
++    proc->sjf_burst = burst;
++#endif
+ 
+     int ret = setup_kstack(proc);
+     if (ret != 0)
+@@ -455,6 +459,22 @@
+     return ret;
+ }
+ 
++int do_fork(uint32_t clone_flags, uintptr_t stack, struct trapframe *tf)
++{
++    return fork_common(clone_flags, stack, tf, 0);
++}
++
++#ifdef LAB6_SCHED_SJF
++int do_fork_with_burst(struct trapframe *tf, uint64_t hint)
++{
++    if (hint > 0x7fffffffU)
++    {
++        return -E_INVAL;
++    }
++    return fork_common(0, tf->gpr.sp, tf, (uint32_t)hint);
++}
++#endif
++
+ static bool proc_buffer_ok(struct mm_struct *mm, uintptr_t addr, size_t len,
+                            bool write)
+ {
+--- a/kern/syscall/syscall.c
++++ b/kern/syscall/syscall.c
+@@ -18,6 +18,12 @@
+ static int sys_fork(uint64_t arg[])
+ {
+     struct trapframe *tf = current->tf;
++#ifdef LAB6_SCHED_SJF
++    if (arg[0] != 0)
++    {
++        return do_fork_with_burst(tf, arg[0]);
++    }
++#endif
+     return do_fork(0, tf->gpr.sp, tf);
+ }
+ 
+--- a/user/libs/syscall.h
++++ b/user/libs/syscall.h
+@@ -3,6 +3,9 @@
+ 
+ int sys_exit(int64_t error_code);
+ int sys_fork(void);
++#ifdef LAB6_SCHED_SJF
++int sys_fork_with_burst(uint64_t hint);
++#endif
+ int sys_wait(int64_t pid, int *store);
+ int sys_yield(void);
+ int sys_kill(int64_t pid);
+--- a/user/libs/syscall.c
++++ b/user/libs/syscall.c
+@@ -27,6 +27,13 @@
+     return syscall(SYS_fork, 0, 0);
+ }
+ 
++#ifdef LAB6_SCHED_SJF
++int
++sys_fork_with_burst(uint64_t hint) {
++    return syscall(SYS_fork, hint, 0);
++}
++#endif
++
+ int
+ sys_wait(int64_t pid, int *store) {
+     return syscall(SYS_wait, (uintptr_t)pid, (uintptr_t)store);
+--- a/user/libs/ulib.h
++++ b/user/libs/ulib.h
+@@ -25,6 +25,9 @@
+ 
+ void __noreturn exit(int error_code);
+ int fork(void);
++#ifdef LAB6_SCHED_SJF
++int fork_with_burst(uint64_t hint);
++#endif
+ int wait(void);
+ int waitpid(int pid, int *store);
+ void yield(void);
+--- a/user/libs/ulib.c
++++ b/user/libs/ulib.c
+@@ -15,6 +15,13 @@
+     return sys_fork();
+ }
+ 
++#ifdef LAB6_SCHED_SJF
++int
++fork_with_burst(uint64_t hint) {
++    return sys_fork_with_burst(hint);
++}
++#endif
++
+ int
+ wait(void) {
+     return sys_wait(0, NULL);

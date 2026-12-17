@@ -1,0 +1,111 @@
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0205c4e (virtual)
+  edata  0xc02d7578 (virtual)
+  end    0xc02dea6c (virtual)
+Kernel executable memory footprint: 891KB
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+memory management: default_pmm_manager
+page_init: detected RAM [0x0000000080000000, 0x0000000088000000)
+page_init: managed end 0x0000000088000000, npage 557056, descriptors 32768
+page_init: descriptors VA 0xffffffffc02df000, PA [0x00000000802df000, 0x00000000804df000)
+page_init: free RAM [0x00000000804df000, 0x0000000088000000), 31521 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+sched class: RR_scheduler
+++ setup timer interrupts
+kernel_execve: pid = 2, name = "abc".
+RESULT A 5 200000000 2901053953
+RESULT B 4 30000000 2630463361
+RESULT C 3 10000000 818035329
+all user-mode processes have quit.
+init resources: live bytes 704 -> 704, pool pages 2 -> 2, free pages 31517 -> 31517
+init check memory pass.
+EVENT 0 Q 1 887245 0
+EVENT 1 D 1 900335 0
+EVENT 2 Q 2 903948 0
+EVENT 3 D 2 905537 0
+EVENT 4 Q 3 1072327 1
+EVENT 5 Q 4 1144884 1
+EVENT 6 Q 5 1216885 2
+EVENT 7 D 3 1219123 2
+EVENT 8 X 3 1635772 6
+EVENT 9 Q 2 1636714 6
+EVENT 10 D 4 1637334 6
+EVENT 11 Q 4 2151645 11
+EVENT 12 D 5 2152424 11
+EVENT 13 Q 5 2724741 16
+EVENT 14 D 2 2725392 16
+EVENT 15 D 4 2728024 16
+EVENT 16 Q 4 3288918 21
+EVENT 17 D 5 3290089 21
+EVENT 18 Q 5 3871908 26
+EVENT 19 D 4 3872668 26
+EVENT 20 X 4 3913303 26
+EVENT 21 Q 2 3913742 26
+EVENT 22 D 5 3914183 26
+EVENT 23 Q 5 4421911 31
+EVENT 24 D 2 4425722 31
+EVENT 25 D 5 4427133 31
+EVENT 26 Q 5 4972837 36
+EVENT 27 D 5 4973577 36
+EVENT 28 Q 5 5525774 41
+EVENT 29 D 5 5526504 41
+EVENT 30 Q 5 6122253 46
+EVENT 31 D 5 6123985 46
+EVENT 32 Q 5 6716893 51
+EVENT 33 D 5 6721724 51
+EVENT 34 Q 5 7283452 56
+EVENT 35 D 5 7287592 56
+EVENT 36 Q 5 7845567 61
+EVENT 37 D 5 7849467 61
+EVENT 38 Q 5 8413765 66
+EVENT 39 D 5 8414444 66
+EVENT 40 Q 5 8987244 71
+EVENT 41 D 5 8988202 71
+EVENT 42 Q 5 9538438 76
+EVENT 43 D 5 9539159 76
+EVENT 44 Q 5 10118957 81
+EVENT 45 D 5 10119558 81
+EVENT 46 X 5 10533995 84
+EVENT 47 Q 2 10534456 84
+EVENT 48 D 2 10534895 84
+EVENT 49 X 2 10608125 84
+EVENT 50 Q 1 10608586 84
+EVENT 51 D 1 10609013 84
+EVENTS 52

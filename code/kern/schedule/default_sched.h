@@ -5,6 +5,10 @@
 
 extern struct sched_class default_sched_class;
 extern struct sched_class stride_sched_class;
+extern struct sched_class fifo_sched_class;
+#ifdef LAB6_SCHED_SJF
+extern struct sched_class sjf_sched_class;
+#endif
 
 #endif /* !__KERN_SCHEDULE_SCHED_RR_H__ */
 

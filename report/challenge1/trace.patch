@@ -1,0 +1,59 @@
+*** Begin Patch
+*** Update File: kern/schedule/sched.h
+@@
+ void schedule(void);
++void bench_event(char kind, int pid);
++void bench_dump(void);
+*** Update File: kern/schedule/sched.c
+@@
+ #include <default_sched.h>
++#include <clock.h>
++
++static struct bench_record {
++    uint64_t time;
++    size_t tick;
++    int pid;
++    char kind;
++} records[512];
++static unsigned int used;
++
++void bench_event(char kind, int pid)
++{
++    assert(used < sizeof(records) / sizeof(records[0]));
++    struct bench_record *record = &records[used++];
++    record->time = rdtime();
++    record->tick = ticks;
++    record->pid = pid;
++    record->kind = kind;
++}
++
++void bench_dump(void)
++{
++    bool intr_flag;
++    local_intr_save(intr_flag);
++    for (unsigned int index = 0; index < used; index++)
++    {
++        const struct bench_record *record = &records[index];
++        cprintf("EVENT %u %c %d %lu %lu\n", index, record->kind,
++                record->pid, record->time, record->tick);
++    }
++    cprintf("EVENTS %u\n", used);
++    local_intr_restore(intr_flag);
++}
+@@
+         sched_class->enqueue(rq, proc);
++        bench_event('Q', proc->pid);
+@@
+     if (next != NULL)
+     {
++        bench_event('D', next->pid);
+         sched_class_dequeue(next);
+*** Update File: kern/process/proc.c
+@@
+     proc->state = PROC_ZOMBIE;
++    bench_event('X', proc->pid);
+     wake_child_waiter(proc->parent);
+@@
+     cprintf("init check memory pass.\n");
++    bench_dump();
+*** End Patch

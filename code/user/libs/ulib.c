@@ -15,6 +15,13 @@ fork(void) {
     return sys_fork();
 }
 
+#ifdef LAB6_SCHED_SJF
+int
+fork_with_burst(uint64_t hint) {
+    return sys_fork_with_burst(hint);
+}
+#endif
+
 int
 wait(void) {
     return sys_wait(0, NULL);
